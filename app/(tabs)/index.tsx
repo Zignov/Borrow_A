@@ -1,5 +1,6 @@
-import { FlatList, Text, View, StyleSheet } from 'react-native';
+import { FlatList, Text, View, StyleSheet, Pressable } from 'react-native';
 import { tools } from '../../data/tools';
+import { router } from 'expo-router';
 
 export default function Explore() {
     return (
@@ -10,11 +11,11 @@ export default function Explore() {
             style={styles.screen}
             contentContainerStyle={styles.list}
             renderItem={({ item }) => (
-                <View style={styles.card}>
+                <Pressable style={styles.card} onPress={() => router.push(`/tool/${item.id}`)}>
                     <Text style={styles.title}>{item.title}</Text>
                     <Text style={styles.area}>{item.area}</Text>
                     <Text style={styles.price}>{item.pricePerDay}€ na dan</Text>
-                </View>
+                </Pressable>
             )}
         />
     );
