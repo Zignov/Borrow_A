@@ -1,13 +1,27 @@
+import {useEffect, useState} from 'react';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
-import { tools } from '../../data/tools';
+import {getTool, Tool } from '../../data/tools';
 
 export default function ToolPage() {
-    const { id } = useLocalSearchParams();
-    const tool = tools.find((t) => t.id === id);
+    const { id } = useLocalSearchParams<{id: string}>();
+	const [tool, setTool] = useState<Tool>();
+	const [message, setMessage] = useState("Nalagam....")
 
+	async function load(){
+		try{
+			setTool(await getTool(id));
+		} catch{
+			setMessage("orodja ni mogoce naloziti");
+		}
+	}
+	
+	useEffect(()=>{
+		load();
+	}, []);
+	
     if (!tool) {
-        return <Text>Tega orodja ni.</Text>;
+        return <Text>{message}</Text>;
     }
 
     return (
