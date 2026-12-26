@@ -1,14 +1,25 @@
 import { FlatList, Text, View, StyleSheet, Pressable } from 'react-native';
-import { tools } from '../../data/tools';
+import { Tool, getTools } from '../../data/tools';
 import { router } from 'expo-router';
-import { supabase } from '../../lib/supabase';
-
-supabase
-    .from('tools')
-    .select()
-    .then(({ data, error }) => console.log(data, error));
-
+import {useEffect, useState} from 'react'
 export default function Explore() {
+	const [tools, setTools] = useState<Tool[]>([])
+	const [loading, setLoading] = useState(true);
+	const [message, setMessage] = useState('');
+
+	async function load(){
+		setLoading (true);
+		setMessage('');
+		try{
+			setTools(await getTools());
+		}catch{
+			setMessage("Ni povezave");
+		}
+		setLoading(false)
+	}
+	useEffect(() => {
+		load()
+	}, [])
     return (
         <FlatList
             data={tools}
@@ -16,11 +27,14 @@ export default function Explore() {
             contentInsetAdjustmentBehavior="automatic"
             style={styles.screen}
             contentContainerStyle={styles.list}
+			refreshing={loading}
+			onRefresh={load}
+			ListHeaderComponent={message ? <Text>{message}</Text> : undefined}
             renderItem={({ item }) => (
                 <Pressable style={styles.card} onPress={() => router.push(`/tool/${item.id}`)}>
                     <Text style={styles.title}>{item.title}</Text>
                     <Text style={styles.area}>{item.area}</Text>
-                    <Text style={styles.price}>{item.pricePerDay}€ na dan</Text>
+                    <Text style={styles.price}>{item.price_per_day}€ na dan</Text>
                 </Pressable>
             )}
         />

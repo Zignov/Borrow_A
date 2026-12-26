@@ -14,7 +14,7 @@ export default function ToolPage() {
         <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
             <Stack.Screen options={{ title: tool.title, headerBackButtonDisplayMode: 'minimal' }} />
             <Text style={styles.area}>{tool.area}</Text>
-            <Text style={styles.price}>{tool.pricePerDay}</Text>
+            <Text style={styles.price}>{tool.price_per_day}</Text>
             <Text style={styles.description}>{tool.description}</Text>
         </ScrollView>
     );
