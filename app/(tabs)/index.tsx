@@ -1,6 +1,12 @@
 import { FlatList, Text, View, StyleSheet, Pressable } from 'react-native';
 import { tools } from '../../data/tools';
 import { router } from 'expo-router';
+import { supabase } from '../../lib/supabase';
+
+supabase
+    .from('tools')
+    .select()
+    .then(({ data, error }) => console.log(data, error));
 
 export default function Explore() {
     return (
