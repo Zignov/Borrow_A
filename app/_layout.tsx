@@ -1,9 +1,23 @@
 import { Stack } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
 
 export default function RootLayout() {
+    const [signedIn, setSignedIn] = useState(false);
+
+    useEffect(() => {
+        supabase.auth.onAuthStateChange((event, session) => setSignedIn(session !== null));
+    }, []);
+
     return (
         <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Protected guard={signedIn}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="tool/[id]" options={{ title: '' }} />
+            </Stack.Protected>
+            <Stack.Protected guard={!signedIn}>
+                <Stack.Screen name="sign-in" options={{ title: 'Prijava' }} />
+            </Stack.Protected>
         </Stack>
     );
 }
