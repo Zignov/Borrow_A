@@ -3,12 +3,13 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 export default function RootLayout() {
-    const [signedIn, setSignedIn] = useState(false);
+    const [signedIn, setSignedIn] = useState<boolean>();
 
     useEffect(() => {
         supabase.auth.onAuthStateChange((event, session) => setSignedIn(session !== null));
     }, []);
 
+    if (signedIn === undefined) return null;
     return (
         <Stack>
             <Stack.Protected guard={signedIn}>
