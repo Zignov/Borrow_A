@@ -23,3 +23,14 @@ export async function addTool(tool: Omit<Tool, 'id'>) {
     const { error } = await supabase.from('tools').insert(tool);
     if (error) throw error;
 }
+
+export async function getMyTools(): Promise<Tool[]> {
+    const { data: auth } = await supabase.auth.getSession();
+    const { data, error } = await supabase
+        .from('tools')
+        .select()
+        .eq('owner_id', auth.session!.user.id)
+        .order('title');
+    if (error) throw error;
+    return data;
+}

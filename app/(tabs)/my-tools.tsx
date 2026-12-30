@@ -1,21 +1,27 @@
 import { router } from 'expo-router';
-import { Alert, Button, Text, View } from 'react-native';
+import { Alert, Button } from 'react-native';
+import ToolList from '../../components/tool-list';
 import { signOut } from '../../data/auth';
+import { getMyTools } from '../../data/tools';
+async function handleSignOut() {
+    try {
+        await signOut();
+    } catch {
+        Alert.alert('Odjava ni uspela');
+    }
+}
 
 export default function MyTools() {
-    async function handleSignOut() {
-        try {
-            await signOut();
-        } catch {
-            Alert.alert('Odjava ni uspela');
-        }
-    }
-
     return (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <Text>Moje orodje</Text>
-            <Button title="Dodaj orodje" onPress={() => router.push('/add-tool')} />
-            <Button title="Odjava" onPress={handleSignOut} />
-        </View>
+        <ToolList
+            getTools={getMyTools}
+            header={
+                <>
+                    <Button title="Dodaj orodje" onPress={() => router.push('/add-tool')}></Button>
+
+                    <Button title="Odjava" onPress={handleSignOut} />
+                </>
+            }
+        />
     );
 }
