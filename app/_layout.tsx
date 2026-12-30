@@ -15,6 +15,10 @@ export default function RootLayout() {
             <Stack.Protected guard={signedIn}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="tool/[id]" options={{ title: '' }} />
+                <Stack.Screen
+                    name="add-tool"
+                    options={{ title: 'Novo orodje', headerBackButtonDisplayMode: 'minimal' }}
+                />
             </Stack.Protected>
             <Stack.Protected guard={!signedIn}>
                 <Stack.Screen name="sign-in" options={{ title: 'Prijava' }} />
