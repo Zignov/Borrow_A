@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Button, Image, StyleSheet, Text, TextInput, View } from 'react-native';
 import { addTool } from '../data/tools';
+import * as ImagePicker from 'expo-image-picker';
 
 export default function AddTool() {
     const [title, setTitle] = useState('');
@@ -10,7 +11,17 @@ export default function AddTool() {
     const [price, setPrice] = useState('');
     const [message, setMessage] = useState('');
     const [saving, setSaving] = useState(false);
+    const [photo, setPhoto] = useState<string>();
 
+    async function pickPhoto() {
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            quality: 0.5,
+        });
+        if (!result.canceled) {
+            setPhoto(result.assets[0].uri);
+        }
+    }
     async function save() {
         if (!title || !description || !area || !Number(price)) {
             setMessage('Izpolni vsa polja.');
@@ -55,6 +66,8 @@ export default function AddTool() {
                 onChangeText={setPrice}
                 keyboardType="number-pad"
             />
+            {photo ? <Image source={{ uri: photo }} style={styles.photo} /> : null}
+            <Button title="Izberi fotografijo" onPress={pickPhoto} />
             <Button title="Shrani" onPress={save} disabled={saving} />
             <Text>{message}</Text>
         </View>
@@ -64,4 +77,5 @@ export default function AddTool() {
 const styles = StyleSheet.create({
     screen: { flex: 1, padding: 16, gap: 12, backgroundColor: '#F2F2F7' },
     input: { backgroundColor: 'white', borderRadius: 12, padding: 16, fontSize: 17 },
+    photo: { height: 160, borderRadius: 12 },
 });
