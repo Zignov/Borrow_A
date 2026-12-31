@@ -1,10 +1,13 @@
 import { supabase } from '../lib/supabase';
+import { File } from 'expo-file-system';
+
 export type Tool = {
     id: string;
     title: string;
     description: string;
     area: string;
     price_per_day: number;
+    photo: string | null;
 };
 
 export async function getTools(): Promise<Tool[]> {
@@ -33,4 +36,18 @@ export async function getMyTools(): Promise<Tool[]> {
         .order('title');
     if (error) throw error;
     return data;
+}
+
+export async function uploadPhoto(uri: string) {
+    const path = `${Date.now()}.jpg`;
+    const file = await new File(uri).arrayBuffer();
+    const { error } = await supabase.storage
+        .from('photos')
+        .upload(path, file, { contentType: 'image/jpeg' });
+    if (error) throw error;
+    return path;
+}
+
+export function photoUrl(path: string) {
+    return supabase.storage.from('photos').getPublicUrl(path).data.publicUrl;
 }

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, Image, StyleSheet, Text, TextInput, View } from 'react-native';
-import { addTool } from '../data/tools';
+import { addTool, uploadPhoto } from '../data/tools';
 import * as ImagePicker from 'expo-image-picker';
 
 export default function AddTool() {
@@ -31,7 +31,13 @@ export default function AddTool() {
         setSaving(true);
         setMessage('');
         try {
-            await addTool({ title, description, area, price_per_day: Number(price) });
+            await addTool({
+                title,
+                description,
+                area,
+                price_per_day: Number(price),
+                photo: photo ? await uploadPhoto(photo) : null,
+            });
             router.back();
         } catch {
             setMessage('Ni uspelo. Preveri povezavo.');
