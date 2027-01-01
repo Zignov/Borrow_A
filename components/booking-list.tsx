@@ -43,8 +43,9 @@ export default function BookingList({ getBookings, isOwner }: Props) {
         try {
             await answerRequest(id, status, note);
             load();
-        } catch {
-            Alert.alert('Ni uspelo', 'Preveri povezavo.');
+        } catch (error) {
+            const taken = (error as { code?: string }).code === '23P01';
+            Alert.alert('Ni uspelo', taken ? 'Orodje je za te dni ze oddano.' : 'Preveri povezavo');
         }
     }
 
