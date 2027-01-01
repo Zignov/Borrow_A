@@ -1,7 +1,8 @@
-import { router, useFocusEffect } from 'expo-router';
-import { ReactElement, useCallback, useState } from 'react';
+import { router } from 'expo-router';
+import { ReactElement, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, Image, View } from 'react-native';
 import { Tool, photoUrl } from '../data/tools';
+import { useLoad } from '../lib/use-load';
 
 type Props = {
     title: string;
@@ -30,11 +31,7 @@ export default function ToolList({ title, getTools, header }: Props) {
         load();
     }
 
-    useFocusEffect(
-        useCallback(() => {
-            load();
-        }, []),
-    );
+    useLoad(load);
 
     return (
         <FlatList
@@ -55,7 +52,7 @@ export default function ToolList({ title, getTools, header }: Props) {
             renderItem={({ item }) => (
                 <Pressable style={styles.card} onPress={() => router.push(`/tool/${item.id}`)}>
                     {item.photo ? (
-                        <Image source = {{ uri: photoUrl(item.photo)}} style={styles.photo} />
+                        <Image source={{ uri: photoUrl(item.photo) }} style={styles.photo} />
                     ) : null}
                     <Text style={styles.title}>{item.title}</Text>
                     <Text style={styles.area}>{item.area}</Text>
@@ -75,5 +72,5 @@ const styles = StyleSheet.create({
     title: { fontSize: 20, fontWeight: '700' },
     area: { fontSize: 15, color: '#6C6C70' },
     price: { fontSize: 17, fontWeight: '600', color: '#2F6BFF' },
-    photo: {height: 160, borderRadius: 12},
+    photo: { height: 160, borderRadius: 12 },
 });

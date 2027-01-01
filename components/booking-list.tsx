@@ -1,8 +1,8 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import Button from './button';
 import { Booking, answerRequest } from '../data/bookings';
+import { useLoad } from '../lib/use-load';
 
 const statusText = {
     requested: 'Čaka na odgovor',
@@ -47,7 +47,10 @@ export default function BookingList({ title, getBookings, isOwner }: Props) {
             load();
         } catch (error) {
             const taken = (error as { code?: string }).code === '23P01';
-            Alert.alert('Ni uspelo', taken ? 'Orodje je za te dni že oddano.' : 'Preveri povezavo.');
+            Alert.alert(
+                'Ni uspelo',
+                taken ? 'Orodje je za te dni že oddano.' : 'Preveri povezavo.',
+            );
         }
     }
 
@@ -58,11 +61,7 @@ export default function BookingList({ title, getBookings, isOwner }: Props) {
         ]);
     }
 
-    useFocusEffect(
-        useCallback(() => {
-            load();
-        }, []),
-    );
+    useLoad(load);
 
     return (
         <FlatList
