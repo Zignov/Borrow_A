@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+import { Image, StyleSheet, Text, TextInput } from 'react-native';
 import Button from '../components/button';
+import Form from '../components/form';
 import { addTool, uploadPhoto } from '../data/tools';
 import * as ImagePicker from 'expo-image-picker';
 
@@ -47,12 +48,7 @@ export default function AddTool() {
     }
 
     return (
-        <ScrollView
-            style={styles.screen}
-            contentContainerStyle={styles.content}
-            automaticallyAdjustKeyboardInsets
-            keyboardShouldPersistTaps="handled"
-        >
+        <Form>
             <TextInput
                 style={styles.input}
                 placeholder="Ime orodja"
@@ -80,15 +76,13 @@ export default function AddTool() {
             />
             {photo ? <Image source={{ uri: photo }} style={styles.photo} /> : null}
             <Button title="Izberi fotografijo" onPress={pickPhoto} />
+            {message ? <Text>{message}</Text> : null}
             <Button title="Shrani" onPress={save} disabled={saving} />
-            <Text>{message}</Text>
-        </ScrollView>
+        </Form>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: { backgroundColor: '#F2F2F7' },
-    content: { padding: 16, gap: 12 },
     input: { backgroundColor: 'white', borderRadius: 12, padding: 16, fontSize: 17 },
     photo: { height: 160, borderRadius: 12 },
 });

@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import Button from '../../components/button';
+import Form from '../../components/form';
 import { addBooking } from '../../data/bookings';
 
 export default function Book() {
@@ -29,7 +30,7 @@ export default function Book() {
     }
 
     return (
-        <View style={styles.screen}>
+        <Form>
             <View style={styles.row}>
                 <Text style={styles.label}>Od</Text>
                 <DateTimePicker
@@ -49,12 +50,11 @@ export default function Book() {
                 />
             </View>
             <Button title="Pošlji povpraševanje" onPress={send} disabled={saving} />
-        </View>
+        </Form>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, padding: 16, gap: 12, backgroundColor: '#F2F2F7' },
     row: {
         flexDirection: 'row',
         justifyContent: 'space-between',

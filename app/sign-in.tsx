@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput } from 'react-native';
 import Button from '../components/button';
+import Form from '../components/form';
 import { signIn, signUp } from '../data/auth';
 
 export default function SignIn() {
@@ -17,7 +18,8 @@ export default function SignIn() {
         }
     }
     return (
-        <View style={styles.screen}>
+        <Form>
+            <Text style={styles.heading}>Borrow</Text>
             <TextInput
                 style={styles.input}
                 placeholder="E-naslov"
@@ -33,14 +35,14 @@ export default function SignIn() {
                 onChangeText={setPassword}
                 secureTextEntry
             />
+            {message ? <Text>{message}</Text> : null}
             <Button title="Prijava" onPress={() => submit(signIn)} />
             <Button title="Ustvari račun" onPress={() => submit(signUp)} />
-            <Text>{message}</Text>
-        </View>
+        </Form>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: { flex: 1, padding: 16, gap: 12, backgroundColor: '#F2F2F7' },
+    heading: { fontSize: 44, fontWeight: '700' },
     input: { backgroundColor: 'white', borderRadius: 12, padding: 16, fontSize: 17 },
 });

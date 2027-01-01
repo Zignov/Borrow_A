@@ -29,7 +29,7 @@ export default function RootLayout() {
                 />
             </Stack.Protected>
             <Stack.Protected guard={!signedIn}>
-                <Stack.Screen name="sign-in" options={{ title: 'Prijava' }} />
+                <Stack.Screen name="sign-in" options={{ headerShown: false }} />
             </Stack.Protected>
         </Stack>
     );
