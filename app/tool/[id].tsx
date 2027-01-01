@@ -56,7 +56,7 @@ export default function ToolPage() {
                     <Text style={styles.price}>{tool.price_per_day} € na dan</Text>
                     <Text style={styles.small}>Kraj: {tool.area}</Text>
                     {tool.profiles ? (
-                        <Text style={styles.small}>Lastnik: {tool.profiles.name}</Text>
+                        <Text style={styles.small}>Lastnik: {tool.profiles.username}</Text>
                     ) : null}
                     <Text style={styles.description}>{tool.description}</Text>
                 </View>

@@ -3,7 +3,8 @@ import { supabase } from '../lib/supabase';
 import { getMyId } from './auth';
 import { Profile } from './profile';
 
-const columns = '*, tools(title, profiles(name, phones(phone))), profiles(name, phones(phone))';
+const columns =
+    '*, tools(title, profiles(username, phones(phone))), profiles(username, phones(phone))';
 
 export type Booking = {
     id: string;

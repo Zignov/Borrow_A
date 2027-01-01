@@ -1,17 +1,10 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import Button from '../components/button';
 import Form from '../components/form';
 import Input from '../components/input';
-import { signIn, signUp } from '../data/auth';
-
-function errorText(error: unknown) {
-    const { name, code } = error as { name?: string; code?: string };
-    if (name === 'AuthRetryableFetchError') return 'Ni povezave.';
-    if (code === 'user_already_exists') return 'Ta e-naslov že ima račun.';
-    if (code === 'weak_password') return 'Geslo je prekratko.';
-    return 'Ni uspelo. Preveri e-naslov in geslo.';
-}
+import { authErrorText, signIn } from '../data/auth';
 
 export default function SignIn() {
     const [email, setEmail] = useState('');
@@ -19,13 +12,13 @@ export default function SignIn() {
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
 
-    async function submit(action: typeof signIn) {
+    async function submit() {
         setBusy(true);
         setMessage('');
         try {
-            await action(email.trim(), password);
+            await signIn(email.trim(), password);
         } catch (error) {
-            setMessage(errorText(error));
+            setMessage(authErrorText(error));
         }
         setBusy(false);
     }
@@ -48,12 +41,12 @@ export default function SignIn() {
                 onChangeText={setPassword}
                 autoComplete="current-password"
                 returnKeyType="go"
-                onSubmitEditing={() => submit(signIn)}
+                onSubmitEditing={submit}
                 secureTextEntry
             />
             {message ? <Text style={styles.message}>{message}</Text> : null}
-            <Button title="Prijava" onPress={() => submit(signIn)} disabled={busy} />
-            <Button title="Ustvari račun" onPress={() => submit(signUp)} disabled={busy} />
+            <Button title="Prijava" onPress={submit} disabled={busy} />
+            <Button title="Ustvari račun" onPress={() => router.push('/sign-up')} />
         </Form>
     );
 }

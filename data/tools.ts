@@ -9,7 +9,7 @@ export type Tool = {
     price_per_day: number;
     photo: string | null;
     owner_id: string | null;
-    profiles?: { name: string } | null;
+    profiles?: { username: string } | null;
 };
 
 export async function getTools(): Promise<Tool[]> {
@@ -21,7 +21,7 @@ export async function getTools(): Promise<Tool[]> {
 export async function getTool(id: string): Promise<Tool> {
     const { data, error } = await supabase
         .from('tools')
-        .select('*, profiles(name)')
+        .select('*, profiles(username)')
         .eq('id', id)
         .single();
     if (error) throw error;

@@ -5,10 +5,10 @@ import Button from '../components/button';
 import Form from '../components/form';
 import Input from '../components/input';
 import { signOut } from '../data/auth';
-import { getProfile, saveProfile } from '../data/profile';
+import { getProfile, isUsernameTaken, isUsernameValid, saveProfile } from '../data/profile';
 
 export default function ProfilePage() {
-    const [name, setName] = useState('');
+    const [username, setUsername] = useState('');
     const [phone, setPhone] = useState('');
     const [message, setMessage] = useState('');
     const [saving, setSaving] = useState(false);
@@ -16,7 +16,7 @@ export default function ProfilePage() {
     async function load() {
         try {
             const profile = await getProfile();
-            setName(profile?.name ?? '');
+            setUsername(profile?.username ?? '');
             setPhone(profile?.phones?.phone ?? '');
         } catch {
             setMessage('Profila ni mogoče naložiti.');
@@ -24,18 +24,26 @@ export default function ProfilePage() {
     }
 
     async function save() {
-        if (!name.trim() || !phone.trim()) {
-            setMessage('Izpolni vsa polja.');
+        if (!isUsernameValid(username.trim())) {
+            setMessage('Uporabniško ime ima od 3 do 20 znakov, brez presledkov.');
+            return;
+        }
+        if (!phone.trim()) {
+            setMessage('Vpiši telefon.');
             return;
         }
 
         setSaving(true);
         setMessage('');
         try {
-            await saveProfile(name.trim(), phone.trim());
+            await saveProfile(username.trim(), phone.trim());
             router.back();
-        } catch {
-            setMessage('Ni uspelo. Preveri povezavo.');
+        } catch (error) {
+            setMessage(
+                isUsernameTaken(error)
+                    ? 'To uporabniško ime je zasedeno.'
+                    : 'Ni uspelo. Preveri povezavo.',
+            );
         }
         setSaving(false);
     }
@@ -55,9 +63,17 @@ export default function ProfilePage() {
     return (
         <Form>
             <Text style={styles.hint}>
-                Ime vidijo vsi prijavljeni. Telefon vidi druga oseba šele, ko je najem potrjen.
+                Uporabniško ime vidijo vsi prijavljeni. Telefon vidi druga oseba šele, ko je najem
+                potrjen.
             </Text>
-            <Input label="Ime in priimek" value={name} onChangeText={setName} autoComplete="name" />
+            <Input
+                label="Uporabniško ime"
+                value={username}
+                onChangeText={setUsername}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="username"
+            />
             <Input
                 label="Telefon"
                 value={phone}

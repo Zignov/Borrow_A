@@ -116,7 +116,7 @@ export default function BookingList({ title, getBookings, isOwner }: Props) {
                             {statusText[item.status]}
                         </Text>
                         <Text style={styles.days}>
-                            {isOwner ? 'Najemnik' : 'Lastnik'}: {person.name}
+                            {isOwner ? 'Najemnik' : 'Lastnik'}: {person.username}
                         </Text>
                         {item.pickup_note ? (
                             <Text style={styles.text}>{item.pickup_note}</Text>
