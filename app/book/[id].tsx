@@ -4,15 +4,10 @@ import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import Button from '../../components/button';
 import Form from '../../components/form';
-import { addBooking } from '../../data/bookings';
+import { addBooking, Days, getTakenDays } from '../../data/bookings';
 import { isProfileMissing } from '../../data/profile';
 import { getTool, Tool } from '../../data/tools';
-
-function countDays(start: Date, end: Date) {
-    const first = new Date(start.toDateString()).getTime();
-    const last = new Date(end.toDateString()).getTime();
-    return Math.round((last - first) / (24 * 60 * 60 * 1000)) + 1;
-}
+import { countDays, showDay, toDay } from '../../lib/days';
 
 export default function Book() {
     const { id } = useLocalSearchParams<{ id: string }>();
@@ -20,12 +15,19 @@ export default function Book() {
     const [end, setEnd] = useState(new Date());
     const [saving, setSaving] = useState(false);
     const [tool, setTool] = useState<Tool>();
+    const [taken, setTaken] = useState<Days[]>([]);
     const days = countDays(start, end);
+    const overlaps = taken.some(
+        (days) => days.start_date <= toDay(end) && days.end_date >= toDay(start),
+    );
 
     useEffect(() => {
-        // without the tool only the title and the price are missing
+        // without these only the title, the price and the taken days are missing
         getTool(id)
             .then(setTool)
+            .catch(() => {});
+        getTakenDays(id)
+            .then(setTaken)
             .catch(() => {});
     }, []);
 
@@ -54,6 +56,11 @@ export default function Book() {
     return (
         <Form>
             <Text style={styles.title}>{tool?.title}</Text>
+            {taken.map((days) => (
+                <Text key={days.start_date} style={styles.label}>
+                    Zasedeno: {showDay(days.start_date)} – {showDay(days.end_date)}
+                </Text>
+            ))}
             <View style={styles.row}>
                 <Text style={styles.label}>Od</Text>
                 <DateTimePicker
@@ -74,7 +81,8 @@ export default function Book() {
             </View>
             <Text style={styles.label}>Število dni: {days}</Text>
             {tool ? <Text style={styles.price}>Skupaj: {days * tool.price_per_day} €</Text> : null}
-            <Button title="Pošlji povpraševanje" onPress={send} disabled={saving} />
+            {overlaps ? <Text style={styles.taken}>Orodje je za te dni že oddano.</Text> : null}
+            <Button title="Pošlji povpraševanje" onPress={send} disabled={saving || overlaps} />
         </Form>
     );
 }
@@ -90,5 +98,6 @@ const styles = StyleSheet.create({
     },
     title: { fontSize: 28, fontWeight: '700' },
     label: { fontSize: 17 },
+    taken: { fontSize: 17, color: '#C00000' },
     price: { fontSize: 20, fontWeight: '600', color: '#2F6BFF' },
 });

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, FlatList, Linking, StyleSheet, Text, View } from 'react-native';
 import Button from './button';
 import { Booking, answerRequest, cancelRequest } from '../data/bookings';
+import { showDay } from '../lib/days';
 import { useLoad } from '../lib/use-load';
 
 const statusText = {
@@ -15,10 +16,6 @@ const statusColor = {
     accepted: '#1E7B34',
     declined: '#6C6C70',
 };
-
-function showDay(day: string) {
-    return new Date(day).toLocaleDateString('sl-SI');
-}
 
 function call(phone: string) {
     Linking.openURL(`tel:${phone.replace(/\s/g, '')}`).catch(() =>

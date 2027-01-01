@@ -1,3 +1,4 @@
+import { toDay } from '../lib/days';
 import { supabase } from '../lib/supabase';
 import { getMyId } from './auth';
 import { Profile } from './profile';
@@ -14,15 +15,19 @@ export type Booking = {
     profiles: Profile;
 };
 
-function toDay(date: Date) {
-    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-}
-
 export async function addBooking(tool_id: string, start: Date, end: Date) {
     const { error } = await supabase
         .from('bookings')
         .insert({ tool_id: tool_id, start_date: toDay(start), end_date: toDay(end) });
     if (error) throw error;
+}
+
+export type Days = Pick<Booking, 'start_date' | 'end_date'>;
+
+export async function getTakenDays(tool: string): Promise<Days[]> {
+    const { data, error } = await supabase.rpc('taken_days', { tool });
+    if (error) throw error;
+    return data;
 }
 
 export async function getMyBookings(): Promise<Booking[]> {
