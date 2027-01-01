@@ -15,11 +15,12 @@ function showDay(day: string) {
 }
 
 type Props = {
+    title?: string;
     getBookings: () => Promise<Booking[]>;
     isOwner?: boolean;
 };
 
-export default function BookingList({ getBookings, isOwner }: Props) {
+export default function BookingList({ title, getBookings, isOwner }: Props) {
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('Nalagam...');
@@ -72,7 +73,12 @@ export default function BookingList({ getBookings, isOwner }: Props) {
             contentContainerStyle={styles.list}
             refreshing={loading}
             onRefresh={refresh}
-            ListHeaderComponent={message ? <Text>{message}</Text> : undefined}
+            ListHeaderComponent={
+                <View style={styles.header}>
+                    {title ? <Text style={styles.heading}>{title}</Text> : null}
+                    {message ? <Text>{message}</Text> : null}
+                </View>
+            }
             renderItem={({ item }) => (
                 <View style={styles.card}>
                     <Text style={styles.title}>{item.tools.title}</Text>
@@ -100,6 +106,8 @@ export default function BookingList({ getBookings, isOwner }: Props) {
 const styles = StyleSheet.create({
     screen: { backgroundColor: '#F2F2F7' },
     list: { padding: 16, gap: 12 },
+    header: { gap: 12 },
+    heading: { fontSize: 34, fontWeight: '700' },
     card: { backgroundColor: 'white', borderRadius: 16, padding: 16, gap: 4 },
     title: { fontSize: 20, fontWeight: '700' },
     days: { fontSize: 15, color: '#6C6C70' },

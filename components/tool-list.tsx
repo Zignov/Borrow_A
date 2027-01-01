@@ -1,14 +1,15 @@
 import { router, useFocusEffect } from 'expo-router';
 import { ReactElement, useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, Image } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, Image, View } from 'react-native';
 import { Tool, photoUrl } from '../data/tools';
 
 type Props = {
+    title: string;
     getTools: () => Promise<Tool[]>;
     header?: ReactElement;
 };
 
-export default function ToolList({ getTools, header }: Props) {
+export default function ToolList({ title, getTools, header }: Props) {
     const [tools, setTools] = useState<Tool[]>([]);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('Nalagam...');
@@ -45,10 +46,11 @@ export default function ToolList({ getTools, header }: Props) {
             refreshing={loading}
             onRefresh={refresh}
             ListHeaderComponent={
-                <>
+                <View style={styles.header}>
+                    <Text style={styles.heading}>{title}</Text>
                     {header}
                     {message ? <Text>{message}</Text> : null}
-                </>
+                </View>
             }
             renderItem={({ item }) => (
                 <Pressable style={styles.card} onPress={() => router.push(`/tool/${item.id}`)}>
@@ -67,6 +69,8 @@ export default function ToolList({ getTools, header }: Props) {
 const styles = StyleSheet.create({
     screen: { backgroundColor: '#F2F2F7' },
     list: { padding: 16, gap: 12 },
+    header: { gap: 12 },
+    heading: { fontSize: 34, fontWeight: '700' },
     card: { backgroundColor: 'white', borderRadius: 16, padding: 16, gap: 4 },
     title: { fontSize: 20, fontWeight: '700' },
     area: { fontSize: 15, color: '#6C6C70' },

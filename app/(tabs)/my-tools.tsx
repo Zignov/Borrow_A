@@ -15,6 +15,7 @@ async function handleSignOut() {
 export default function MyTools() {
     return (
         <ToolList
+            title="Moje orodje"
             getTools={getMyTools}
             header={
                 <View style={{ gap: 12 }}>
