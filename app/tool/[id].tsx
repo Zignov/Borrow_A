@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Button from '../../components/button';
 import Footer from '../../components/footer';
 import { getMyId } from '../../data/auth';
 import { deleteTool, getTool, photoUrl, Tool } from '../../data/tools';
+import { useLoad } from '../../lib/use-load';
 
 export default function ToolPage() {
     const { id } = useLocalSearchParams<{ id: string }>();
@@ -38,9 +39,7 @@ export default function ToolPage() {
         ]);
     }
 
-    useEffect(() => {
-        load();
-    }, []);
+    useLoad(load);
 
     if (!tool) {
         return <Text>{message}</Text>;
@@ -63,10 +62,15 @@ export default function ToolPage() {
             {mine ? (
                 <Footer>
                     <Button
-                        title="Izbriši orodje"
+                        title="Izbriši"
                         color="red"
                         style={styles.button}
                         onPress={confirmRemove}
+                    />
+                    <Button
+                        title="Uredi"
+                        style={styles.button}
+                        onPress={() => router.push(`/edit/${id}`)}
                     />
                 </Footer>
             ) : null}

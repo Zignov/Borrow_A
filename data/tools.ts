@@ -28,11 +28,6 @@ export async function getTool(id: string): Promise<Tool> {
     return data;
 }
 
-export async function addTool(tool: Omit<Tool, 'id' | 'owner_id' | 'profiles'>) {
-    const { error } = await supabase.from('tools').insert(tool);
-    if (error) throw error;
-}
-
 export async function getMyTools(): Promise<Tool[]> {
     const { data: auth } = await supabase.auth.getSession();
     const { data, error } = await supabase
@@ -44,7 +39,7 @@ export async function getMyTools(): Promise<Tool[]> {
     return data;
 }
 
-export async function uploadPhoto(uri: string) {
+async function uploadPhoto(uri: string) {
     const path = `${Date.now()}.jpg`;
     const file = await new File(uri).arrayBuffer();
     const { error } = await supabase.storage
@@ -58,8 +53,29 @@ export function photoUrl(path: string) {
     return supabase.storage.from('photos').getPublicUrl(path).data.publicUrl;
 }
 
+async function removePhoto(path: string) {
+    await supabase.storage.from('photos').remove([path]);
+}
+
+type Fields = Pick<Tool, 'title' | 'description' | 'area' | 'price_per_day'>;
+
+// adds a new tool, or changes the old one when it is given
+export async function saveTool(fields: Fields, newPhoto?: string, old?: Tool) {
+    const uploaded = newPhoto ? await uploadPhoto(newPhoto) : null;
+    const row = { ...fields, photo: uploaded ?? old?.photo ?? null };
+    const { error } = old
+        ? await supabase.from('tools').update(row).eq('id', old.id)
+        : await supabase.from('tools').insert(row);
+
+    if (error) {
+        if (uploaded) await removePhoto(uploaded);
+        throw error;
+    }
+    if (uploaded && old?.photo) await removePhoto(old.photo);
+}
+
 export async function deleteTool(tool: Tool) {
     const { error } = await supabase.from('tools').delete().eq('id', tool.id);
     if (error) throw error;
-    if (tool.photo) await supabase.storage.from('photos').remove([tool.photo]);
+    if (tool.photo) await removePhoto(tool.photo);
 }
