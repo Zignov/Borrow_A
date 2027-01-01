@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Button from '../../components/button';
 import Footer from '../../components/footer';
@@ -42,22 +42,24 @@ export default function ToolPage() {
     useLoad(load);
 
     if (!tool) {
-        return <Text>{message}</Text>;
+        return <Text style={styles.message}>{message}</Text>;
     }
 
     return (
         <View style={styles.screen}>
-            <Stack.Screen options={{ title: tool.title, headerBackButtonDisplayMode: 'minimal' }} />
             <ScrollView contentContainerStyle={styles.content}>
                 {tool.photo ? (
                     <Image source={{ uri: photoUrl(tool.photo) }} style={styles.photo} />
                 ) : null}
-                <Text style={styles.area}>{tool.area}</Text>
-                <Text style={styles.price}>{tool.price_per_day} € na dan</Text>
-                {tool.profiles ? (
-                    <Text style={styles.area}>Lastnik: {tool.profiles.name}</Text>
-                ) : null}
-                <Text style={styles.description}>{tool.description}</Text>
+                <View style={styles.card}>
+                    <Text style={styles.title}>{tool.title}</Text>
+                    <Text style={styles.price}>{tool.price_per_day} € na dan</Text>
+                    <Text style={styles.small}>Kraj: {tool.area}</Text>
+                    {tool.profiles ? (
+                        <Text style={styles.small}>Lastnik: {tool.profiles.name}</Text>
+                    ) : null}
+                    <Text style={styles.description}>{tool.description}</Text>
+                </View>
             </ScrollView>
             {mine ? (
                 <Footer>
@@ -90,9 +92,12 @@ export default function ToolPage() {
 const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: '#F2F2F7' },
     button: { flex: 1 },
-    content: { padding: 16, gap: 8 },
-    area: { fontSize: 17, color: '#6C6C70' },
+    message: { fontSize: 17, padding: 16 },
+    content: { padding: 16, gap: 12 },
+    card: { backgroundColor: 'white', borderRadius: 16, padding: 16, gap: 8 },
+    title: { fontSize: 28, fontWeight: '700' },
     price: { fontSize: 20, fontWeight: '600', color: '#2F6BFF' },
+    small: { fontSize: 17, color: '#6C6C70' },
     description: { fontSize: 17 },
-    photo: { height: 240, borderRadius: 12 },
+    photo: { height: 240, borderRadius: 16 },
 });

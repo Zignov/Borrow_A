@@ -11,30 +11,23 @@ export default function RootLayout() {
 
     if (signedIn === undefined) return null;
     return (
-        <Stack>
+        <Stack
+            screenOptions={{
+                // without its own colour the iPhone header is see-through and covers the page
+                headerTransparent: false,
+                headerStyle: { backgroundColor: '#F2F2F7' },
+                headerShadowVisible: false,
+                headerBackButtonDisplayMode: 'minimal',
+            }}
+        >
             <Stack.Protected guard={signedIn}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="tool/[id]" options={{ title: '' }} />
-                <Stack.Screen
-                    name="book/[id]"
-                    options={{ title: 'Rezervacija', headerBackButtonDisplayMode: 'minimal' }}
-                />
-                <Stack.Screen
-                    name="requests"
-                    options={{ title: 'Povpraševanja', headerBackButtonDisplayMode: 'minimal' }}
-                />
-                <Stack.Screen
-                    name="edit/[id]"
-                    options={{ title: 'Uredi orodje', headerBackButtonDisplayMode: 'minimal' }}
-                />
-                <Stack.Screen
-                    name="profile"
-                    options={{ title: 'Profil', headerBackButtonDisplayMode: 'minimal' }}
-                />
-                <Stack.Screen
-                    name="add-tool"
-                    options={{ title: 'Novo orodje', headerBackButtonDisplayMode: 'minimal' }}
-                />
+                <Stack.Screen name="tool/[id]" options={{ title: 'Orodje' }} />
+                <Stack.Screen name="book/[id]" options={{ title: 'Rezervacija' }} />
+                <Stack.Screen name="requests" options={{ title: 'Povpraševanja' }} />
+                <Stack.Screen name="edit/[id]" options={{ title: 'Uredi orodje' }} />
+                <Stack.Screen name="profile" options={{ title: 'Profil' }} />
+                <Stack.Screen name="add-tool" options={{ title: 'Novo orodje' }} />
             </Stack.Protected>
             <Stack.Protected guard={!signedIn}>
                 <Stack.Screen name="sign-in" options={{ headerShown: false }} />

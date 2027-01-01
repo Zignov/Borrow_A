@@ -9,5 +9,11 @@ export default function Footer({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-    footer: { flexDirection: 'row', gap: 12, padding: 12, backgroundColor: '#F2F2F7' },
+    footer: {
+        flexDirection: 'row',
+        gap: 12,
+        paddingTop: 12,
+        paddingHorizontal: 16,
+        backgroundColor: '#F2F2F7',
+    },
 });
