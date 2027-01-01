@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput } from 'react-native';
+import { Alert, StyleSheet, Text } from 'react-native';
 import Button from '../components/button';
 import Form from '../components/form';
+import Input from '../components/input';
 import { signOut } from '../data/auth';
 import { getProfile, saveProfile } from '../data/profile';
 
@@ -56,22 +57,15 @@ export default function ProfilePage() {
             <Text style={styles.hint}>
                 Ime vidijo vsi prijavljeni. Telefon vidi druga oseba šele, ko je najem potrjen.
             </Text>
-            <TextInput
-                style={styles.input}
-                placeholder="Ime in priimek"
-                value={name}
-                onChangeText={setName}
-                autoComplete="name"
-            />
-            <TextInput
-                style={styles.input}
-                placeholder="Telefon"
+            <Input label="Ime in priimek" value={name} onChangeText={setName} autoComplete="name" />
+            <Input
+                label="Telefon"
                 value={phone}
                 onChangeText={setPhone}
                 autoComplete="tel"
                 keyboardType="phone-pad"
             />
-            {message ? <Text>{message}</Text> : null}
+            {message ? <Text style={styles.message}>{message}</Text> : null}
             <Button title="Shrani" onPress={save} disabled={saving} />
             <Button title="Odjava" color="#6C6C70" onPress={handleSignOut} />
         </Form>
@@ -79,6 +73,6 @@ export default function ProfilePage() {
 }
 
 const styles = StyleSheet.create({
+    message: { fontSize: 17, color: '#C00000' },
     hint: { fontSize: 15, color: '#6C6C70' },
-    input: { backgroundColor: 'white', borderRadius: 12, padding: 16, fontSize: 17 },
 });

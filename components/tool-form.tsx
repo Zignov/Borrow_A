@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Image, StyleSheet, Text, TextInput } from 'react-native';
+import { Alert, Image, StyleSheet, Text } from 'react-native';
 import Button from './button';
 import Form from './form';
+import Input from './input';
 import { isProfileMissing } from '../data/profile';
 import { photoUrl, saveTool, Tool } from '../data/tools';
 import * as ImagePicker from 'expo-image-picker';
@@ -52,41 +53,24 @@ export default function ToolForm({ tool }: { tool?: Tool }) {
 
     return (
         <Form>
-            <TextInput
-                style={styles.input}
-                placeholder="Ime orodja"
-                value={title}
-                onChangeText={setTitle}
-            />
-            <TextInput
-                style={styles.input}
-                placeholder="Opis"
-                value={description}
-                onChangeText={setDescription}
-                multiline
-            />
-            <TextInput
-                style={styles.input}
-                placeholder="Kraj"
-                value={area}
-                onChangeText={setArea}
-            />
-            <TextInput
-                style={styles.input}
-                placeholder="Cena na dan (€)"
+            <Input label="Ime orodja" value={title} onChangeText={setTitle} />
+            <Input label="Opis" value={description} onChangeText={setDescription} multiline />
+            <Input label="Kraj" value={area} onChangeText={setArea} />
+            <Input
+                label="Cena na dan (€)"
                 value={price}
                 onChangeText={setPrice}
                 keyboardType="number-pad"
             />
             {shownPhoto ? <Image source={{ uri: shownPhoto }} style={styles.photo} /> : null}
             <Button title="Izberi fotografijo" onPress={pickPhoto} />
-            {message ? <Text>{message}</Text> : null}
+            {message ? <Text style={styles.message}>{message}</Text> : null}
             <Button title="Shrani" onPress={save} disabled={saving} />
         </Form>
     );
 }
 
 const styles = StyleSheet.create({
-    input: { backgroundColor: 'white', borderRadius: 12, padding: 16, fontSize: 17 },
+    message: { fontSize: 17, color: '#C00000' },
     photo: { height: 160, borderRadius: 12 },
 });

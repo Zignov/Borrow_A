@@ -67,6 +67,7 @@ export default function Book() {
                     value={start}
                     minimumDate={new Date()}
                     locale="sl-SI"
+                    themeVariant="light"
                     onValueChange={(event, date) => changeStart(date)}
                 />
             </View>
@@ -76,6 +77,7 @@ export default function Book() {
                     value={end}
                     minimumDate={start}
                     locale="sl-SI"
+                    themeVariant="light"
                     onValueChange={(event, date) => setEnd(date)}
                 />
             </View>

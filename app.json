@@ -1,4 +1,5 @@
 {
+  "userInterfaceStyle": "light",
   "plugins": [
     "expo-router",
     "expo-sqlite",

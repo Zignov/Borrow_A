@@ -100,7 +100,7 @@ export default function BookingList({ title, getBookings, isOwner }: Props) {
             ListHeaderComponent={
                 <View style={styles.header}>
                     {title ? <Text style={styles.heading}>{title}</Text> : null}
-                    {message ? <Text>{message}</Text> : null}
+                    {message ? <Text style={styles.text}>{message}</Text> : null}
                 </View>
             }
             renderItem={({ item }) => {
@@ -118,7 +118,9 @@ export default function BookingList({ title, getBookings, isOwner }: Props) {
                         <Text style={styles.days}>
                             {isOwner ? 'Najemnik' : 'Lastnik'}: {person.name}
                         </Text>
-                        {item.pickup_note ? <Text>{item.pickup_note}</Text> : null}
+                        {item.pickup_note ? (
+                            <Text style={styles.text}>{item.pickup_note}</Text>
+                        ) : null}
                         {item.status === 'accepted' && phone ? (
                             <View style={styles.buttons}>
                                 <Button
@@ -165,6 +167,7 @@ const styles = StyleSheet.create({
     list: { padding: 16, gap: 12 },
     header: { gap: 12 },
     heading: { fontSize: 34, fontWeight: '700' },
+    text: { fontSize: 17 },
     card: { backgroundColor: 'white', borderRadius: 16, padding: 16, gap: 4 },
     title: { fontSize: 20, fontWeight: '700' },
     days: { fontSize: 15, color: '#6C6C70' },

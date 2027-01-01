@@ -48,7 +48,7 @@ export default function ToolList({ title, getTools, action }: Props) {
                         <Text style={styles.heading}>{title}</Text>
                         {action}
                     </View>
-                    {message ? <Text>{message}</Text> : null}
+                    {message ? <Text style={styles.text}>{message}</Text> : null}
                 </View>
             }
             renderItem={({ item }) => (
@@ -71,6 +71,7 @@ const styles = StyleSheet.create({
     header: { gap: 12 },
     titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     heading: { fontSize: 34, fontWeight: '700' },
+    text: { fontSize: 17 },
     card: { backgroundColor: 'white', borderRadius: 16, padding: 16, gap: 4 },
     title: { fontSize: 20, fontWeight: '700' },
     area: { fontSize: 15, color: '#6C6C70' },

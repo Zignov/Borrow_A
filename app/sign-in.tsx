@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import Button from '../components/button';
 import Form from '../components/form';
+import Input from '../components/input';
 import { signIn, signUp } from '../data/auth';
 
 function errorText(error: unknown) {
@@ -32,9 +33,8 @@ export default function SignIn() {
     return (
         <Form>
             <Text style={styles.heading}>Borrow</Text>
-            <TextInput
-                style={styles.input}
-                placeholder="E-naslov"
+            <Input
+                label="E-naslov"
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
@@ -42,9 +42,8 @@ export default function SignIn() {
                 autoComplete="email"
                 keyboardType="email-address"
             />
-            <TextInput
-                style={styles.input}
-                placeholder="Geslo"
+            <Input
+                label="Geslo"
                 value={password}
                 onChangeText={setPassword}
                 autoComplete="current-password"
@@ -52,7 +51,7 @@ export default function SignIn() {
                 onSubmitEditing={() => submit(signIn)}
                 secureTextEntry
             />
-            {message ? <Text>{message}</Text> : null}
+            {message ? <Text style={styles.message}>{message}</Text> : null}
             <Button title="Prijava" onPress={() => submit(signIn)} disabled={busy} />
             <Button title="Ustvari račun" onPress={() => submit(signUp)} disabled={busy} />
         </Form>
@@ -60,6 +59,6 @@ export default function SignIn() {
 }
 
 const styles = StyleSheet.create({
+    message: { fontSize: 17, color: '#C00000' },
     heading: { fontSize: 44, fontWeight: '700' },
-    input: { backgroundColor: 'white', borderRadius: 12, padding: 16, fontSize: 17 },
 });
