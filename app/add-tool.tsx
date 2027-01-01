@@ -60,6 +60,7 @@ export default function AddTool() {
                 placeholder="Opis"
                 value={description}
                 onChangeText={setDescription}
+                multiline
             />
             <TextInput
                 style={styles.input}

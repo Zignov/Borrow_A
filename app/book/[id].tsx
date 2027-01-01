@@ -1,16 +1,32 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import Button from '../../components/button';
 import Form from '../../components/form';
 import { addBooking } from '../../data/bookings';
+import { getTool, Tool } from '../../data/tools';
+
+function countDays(start: Date, end: Date) {
+    const first = new Date(start.toDateString()).getTime();
+    const last = new Date(end.toDateString()).getTime();
+    return Math.round((last - first) / (24 * 60 * 60 * 1000)) + 1;
+}
 
 export default function Book() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const [start, setStart] = useState(new Date());
     const [end, setEnd] = useState(new Date());
     const [saving, setSaving] = useState(false);
+    const [tool, setTool] = useState<Tool>();
+    const days = countDays(start, end);
+
+    useEffect(() => {
+        // without the tool only the title and the price are missing
+        getTool(id)
+            .then(setTool)
+            .catch(() => {});
+    }, []);
 
     function changeStart(date: Date) {
         setStart(date);
@@ -31,6 +47,7 @@ export default function Book() {
 
     return (
         <Form>
+            <Text style={styles.title}>{tool?.title}</Text>
             <View style={styles.row}>
                 <Text style={styles.label}>Od</Text>
                 <DateTimePicker
@@ -49,6 +66,8 @@ export default function Book() {
                     onValueChange={(event, date) => setEnd(date)}
                 />
             </View>
+            <Text style={styles.label}>Število dni: {days}</Text>
+            {tool ? <Text style={styles.price}>Skupaj: {days * tool.price_per_day} €</Text> : null}
             <Button title="Pošlji povpraševanje" onPress={send} disabled={saving} />
         </Form>
     );
@@ -63,5 +82,7 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         padding: 16,
     },
+    title: { fontSize: 28, fontWeight: '700' },
     label: { fontSize: 17 },
+    price: { fontSize: 20, fontWeight: '600', color: '#2F6BFF' },
 });

@@ -58,7 +58,7 @@ export default function ToolList({ title, getTools, action }: Props) {
                     ) : null}
                     <Text style={styles.title}>{item.title}</Text>
                     <Text style={styles.area}>{item.area}</Text>
-                    <Text style={styles.price}>{item.price_per_day}€ na dan</Text>
+                    <Text style={styles.price}>{item.price_per_day} € na dan</Text>
                 </Pressable>
             )}
         />

@@ -54,7 +54,7 @@ export default function ToolPage() {
                     <Image source={{ uri: photoUrl(tool.photo) }} style={styles.photo} />
                 ) : null}
                 <Text style={styles.area}>{tool.area}</Text>
-                <Text style={styles.price}>{tool.price_per_day}€ na dan</Text>
+                <Text style={styles.price}>{tool.price_per_day} € na dan</Text>
                 <Text style={styles.description}>{tool.description}</Text>
             </ScrollView>
             {mine ? (
