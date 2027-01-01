@@ -1,5 +1,6 @@
 import {useState} from 'react';
-import {Button, StyleSheet, Text, TextInput, View} from 'react-native';
+import {StyleSheet, Text, TextInput, View} from 'react-native';
+import Button from '../components/button';
 import {signIn, signUp} from '../data/auth';
 
 export default function SignIn(){

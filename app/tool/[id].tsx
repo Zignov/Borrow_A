@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Alert, Button, Image, ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text } from 'react-native';
+import Button from '../../components/button';
 import { getMyId } from '../../data/auth';
 import { deleteTool, getTool, photoUrl, Tool } from '../../data/tools';
 

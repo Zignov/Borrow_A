@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Button, Image, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
+import Button from '../components/button';
 import { addTool, uploadPhoto } from '../data/tools';
 import * as ImagePicker from 'expo-image-picker';
 
