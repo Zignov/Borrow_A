@@ -8,6 +8,7 @@ export type Tool = {
     area: string;
     price_per_day: number;
     photo: string | null;
+    owner_id: string | null;
 };
 
 export async function getTools(): Promise<Tool[]> {
@@ -22,7 +23,7 @@ export async function getTool(id: string): Promise<Tool> {
     return data;
 }
 
-export async function addTool(tool: Omit<Tool, 'id'>) {
+export async function addTool(tool: Omit<Tool, 'id' | 'owner_id'>) {
     const { error } = await supabase.from('tools').insert(tool);
     if (error) throw error;
 }
@@ -50,4 +51,9 @@ export async function uploadPhoto(uri: string) {
 
 export function photoUrl(path: string) {
     return supabase.storage.from('photos').getPublicUrl(path).data.publicUrl;
+}
+
+export async function deleteTool(id: string) {
+    const { error } = await supabase.from('tools').delete().eq('id', id);
+    if (error) throw error;
 }

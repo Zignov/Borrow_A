@@ -1,19 +1,39 @@
 import { useEffect, useState } from 'react';
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, Image } from 'react-native';
-import { getTool, Tool, photoUrl } from '../../data/tools';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Alert, Button, Image, ScrollView, StyleSheet, Text } from 'react-native';
+import { getMyId } from '../../data/auth';
+import { deleteTool, getTool, photoUrl, Tool } from '../../data/tools';
 
 export default function ToolPage() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const [tool, setTool] = useState<Tool>();
+    const [mine, setMine] = useState(false);
     const [message, setMessage] = useState('Nalagam...');
 
     async function load() {
         try {
-            setTool(await getTool(id));
+            const result = await getTool(id);
+            setTool(result);
+            setMine(result.owner_id === (await getMyId()));
         } catch {
             setMessage('Orodja ni mogoče naložiti.');
         }
+    }
+
+    async function remove() {
+        try {
+            await deleteTool(id);
+            router.back();
+        } catch {
+            Alert.alert('Brisanje ni uspelo', 'Preveri povezavo.');
+        }
+    }
+
+    function confirmRemove() {
+        Alert.alert('Izbrišem orodje?', 'Tega ne moreš razveljaviti.', [
+            { text: 'Prekliči', style: 'cancel' },
+            { text: 'Izbriši', style: 'destructive', onPress: remove },
+        ]);
     }
 
     useEffect(() => {
@@ -31,8 +51,9 @@ export default function ToolPage() {
                 <Image source={{ uri: photoUrl(tool.photo) }} style={styles.photo} />
             ) : null}
             <Text style={styles.area}>{tool.area}</Text>
-            <Text style={styles.price}>{tool.price_per_day}</Text>
+            <Text style={styles.price}>{tool.price_per_day}€ na dan</Text>
             <Text style={styles.description}>{tool.description}</Text>
+            {mine ? <Button title="Izbriši orodje" color="red" onPress={confirmRemove} /> : null}
         </ScrollView>
     );
 }
