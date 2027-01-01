@@ -53,7 +53,8 @@ export function photoUrl(path: string) {
     return supabase.storage.from('photos').getPublicUrl(path).data.publicUrl;
 }
 
-export async function deleteTool(id: string) {
-    const { error } = await supabase.from('tools').delete().eq('id', id);
+export async function deleteTool(tool: Tool) {
+    const { error } = await supabase.from('tools').delete().eq('id', tool.id);
     if (error) throw error;
+    if (tool.photo) await supabase.storage.from('photos').remove([tool.photo]);
 }

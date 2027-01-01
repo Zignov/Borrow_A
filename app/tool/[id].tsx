@@ -23,7 +23,7 @@ export default function ToolPage() {
 
     async function remove() {
         try {
-            await deleteTool(id);
+            await deleteTool(tool!);
             router.back();
         } catch {
             Alert.alert('Brisanje ni uspelo', 'Preveri povezavo.');
