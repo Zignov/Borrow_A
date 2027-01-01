@@ -13,8 +13,8 @@ export default function ToolPage() {
     async function load() {
         try {
             const result = await getTool(id);
-            setTool(result);
             setMine(result.owner_id === (await getMyId()));
+            setTool(result);
         } catch {
             setMessage('Orodja ni mogoče naložiti.');
         }
@@ -54,6 +54,9 @@ export default function ToolPage() {
             <Text style={styles.price}>{tool.price_per_day}€ na dan</Text>
             <Text style={styles.description}>{tool.description}</Text>
             {mine ? <Button title="Izbriši orodje" color="red" onPress={confirmRemove} /> : null}
+            {!mine && tool.owner_id ? (
+                <Button title="Rezerviraj" onPress={() => router.push(`/book/${id}`)} />
+            ) : null}
         </ScrollView>
     );
 }

@@ -16,6 +16,10 @@ export default function RootLayout() {
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="tool/[id]" options={{ title: '' }} />
                 <Stack.Screen
+                    name="book/[id]"
+                    options={{ title: 'Rezervacija', headerBackButtonDisplayMode: 'minimal' }}
+                />
+                <Stack.Screen
                     name="add-tool"
                     options={{ title: 'Novo orodje', headerBackButtonDisplayMode: 'minimal' }}
                 />
