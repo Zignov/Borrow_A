@@ -10,8 +10,8 @@ type Props = {
 
 export default function ToolList({ getTools, header }: Props) {
     const [tools, setTools] = useState<Tool[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [message, setMessage] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState('Nalagam...');
 
     async function load() {
         try {

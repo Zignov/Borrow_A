@@ -31,3 +31,22 @@ export async function getMyBookings(): Promise<Booking[]> {
     if (error) throw error;
     return data;
 }
+
+export async function getRequests(): Promise<Booking[]> {
+    const myId = await getMyId();
+    const { data, error } = await supabase
+        .from('bookings')
+        .select('*, tools(title)')
+        .neq('borrower_id', myId!)
+        .order('start_date', { ascending: false });
+    if (error) throw error;
+    return data;
+}
+
+export async function answerRequest(id: string, status: 'accepted' | 'declined', note?: string) {
+    const { error } = await supabase
+        .from('bookings')
+        .update({ status, pickup_note: note })
+        .eq('id', id);
+    if (error) throw error;
+}

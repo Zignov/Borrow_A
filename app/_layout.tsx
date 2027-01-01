@@ -20,6 +20,10 @@ export default function RootLayout() {
                     options={{ title: 'Rezervacija', headerBackButtonDisplayMode: 'minimal' }}
                 />
                 <Stack.Screen
+                    name="requests"
+                    options={{ title: 'Povpraševanja', headerBackButtonDisplayMode: 'minimal' }}
+                />
+                <Stack.Screen
                     name="add-tool"
                     options={{ title: 'Novo orodje', headerBackButtonDisplayMode: 'minimal' }}
                 />

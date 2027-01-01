@@ -18,7 +18,7 @@ export default function MyTools() {
             header={
                 <>
                     <Button title="Dodaj orodje" onPress={() => router.push('/add-tool')}></Button>
-
+                    <Button title="Povpraševanja" onPress={() => router.push('/requests')} />
                     <Button title="Odjava" onPress={handleSignOut} />
                 </>
             }

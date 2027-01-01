@@ -1,0 +1,106 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Alert, Button, FlatList, StyleSheet, Text, View } from 'react-native';
+import { Booking, answerRequest } from '../data/bookings';
+
+const statusText = {
+    requested: 'Čaka na odgovor',
+    accepted: 'Potrjeno',
+    declined: 'Zavrnjeno',
+};
+
+function showDay(day: string) {
+    return new Date(day).toLocaleDateString('sl-SI');
+}
+
+type Props = {
+    getBookings: () => Promise<Booking[]>;
+    isOwner?: boolean;
+};
+
+export default function BookingList({ getBookings, isOwner }: Props) {
+    const [bookings, setBookings] = useState<Booking[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState('Nalagam...');
+
+    async function load() {
+        try {
+            const result = await getBookings();
+            setBookings(result);
+            setMessage(result.length === 0 ? 'Ni še rezervacij.' : '');
+        } catch {
+            setMessage('Ni povezave. Povleci navzdol za nov poskus.');
+        }
+        setLoading(false);
+    }
+
+    function refresh() {
+        setLoading(true);
+        load();
+    }
+
+    async function answer(id: string, status: 'accepted' | 'declined', note?: string) {
+        try {
+            await answerRequest(id, status, note);
+            load();
+        } catch {
+            Alert.alert('Ni uspelo', 'Preveri povezavo.');
+        }
+    }
+
+    function accept(id: string) {
+        Alert.prompt('Potrdi najem', 'Kje in kdaj je prevzem?', [
+            { text: 'Prekliči', style: 'cancel' },
+            { text: 'Potrdi', onPress: (note?: string) => answer(id, 'accepted', note) },
+        ]);
+    }
+
+    useFocusEffect(
+        useCallback(() => {
+            load();
+        }, []),
+    );
+
+    return (
+        <FlatList
+            data={bookings}
+            keyExtractor={(booking) => booking.id}
+            contentInsetAdjustmentBehavior="automatic"
+            style={styles.screen}
+            contentContainerStyle={styles.list}
+            refreshing={loading}
+            onRefresh={refresh}
+            ListHeaderComponent={message ? <Text>{message}</Text> : undefined}
+            renderItem={({ item }) => (
+                <View style={styles.card}>
+                    <Text style={styles.title}>{item.tools.title}</Text>
+                    <Text style={styles.days}>
+                        {showDay(item.start_date)} – {showDay(item.end_date)}
+                    </Text>
+                    <Text style={styles.status}>{statusText[item.status]}</Text>
+                    {item.pickup_note ? <Text>{item.pickup_note}</Text> : null}
+                    {isOwner && item.status === 'requested' ? (
+                        <View style={styles.buttons}>
+                            <Button title="Potrdi" onPress={() => accept(item.id)} />
+                            <Button
+                                title="Zavrni"
+                                color="red"
+                                onPress={() => answer(item.id, 'declined')}
+                            />
+                        </View>
+                    ) : null}
+                </View>
+            )}
+        />
+    );
+}
+
+const styles = StyleSheet.create({
+    screen: { backgroundColor: '#F2F2F7' },
+    list: { padding: 16, gap: 12 },
+    card: { backgroundColor: 'white', borderRadius: 16, padding: 16, gap: 4 },
+    title: { fontSize: 20, fontWeight: '700' },
+    days: { fontSize: 15, color: '#6C6C70' },
+    status: { fontSize: 17, fontWeight: '600', color: '#2F6BFF' },
+    buttons: { flexDirection: 'row', justifyContent: 'space-around' },
+});
