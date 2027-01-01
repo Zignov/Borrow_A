@@ -5,7 +5,7 @@
 | **Člani** | ‹Ime Priimek›, ‹Ime Priimek› |
 | **Repozitorij** | https://github.com/Zignov/Borrow_A |
 | **Platforma in orodja** | iOS, React Native + Expo (TypeScript), Supabase |
-| **Različica dokumenta** | 0.1, 2. 1. 2027 |
+| **Različica dokumenta** | 0.2, 2. 1. 2027 |
 
 ---
 
@@ -28,8 +28,9 @@ Isti račun je lahko hkrati lastnik in izposojevalec.
 
 **Aplikacija omogoča:**
 
-- registracijo, prijavo in odjavo ter profil z imenom in telefonsko številko,
+- registracijo, prijavo in odjavo ter profil z uporabniškim imenom in telefonsko številko,
 - pregled orodja s ceno, krajem, opisom in fotografijo,
+- zemljevid orodja, ki ima vpisano lokacijo prevzema,
 - dodajanje, urejanje in brisanje svojega orodja,
 - pošiljanje povpraševanja za izbrane dni s prikazom zasedenih dni in skupne cene,
 - potrditev povpraševanja z navodili za prevzem ali zavrnitev,
@@ -40,7 +41,7 @@ Isti račun je lahko hkrati lastnik in izposojevalec.
 
 - plačevanje, varščina in provizija,
 - sporočila med uporabniki,
-- zemljevid in iskanje po razdalji,
+- iskanje po razdalji in uporaba lokacije telefona,
 - ocene uporabnikov in prijava škode.
 
 ### 1.4 Slovar pojmov
@@ -81,22 +82,27 @@ Scenario: Ponoven zagon
   Then sem še vedno prijavljen
 ```
 
-### US-02: Profil
+### US-02: Uporabniško ime in profil
 
-**Kot** uporabnik **želim** vpisati ime in telefonsko številko, **da** druga stran ve, s kom se dogovarja.
+**Kot** uporabnik **želim** izbrati svoje uporabniško ime in vpisati telefon, **da** druga stran ve, s kom se dogovarja, mojega e-naslova pa ne vidi.
 
 **Prioriteta:** Must
 
 ```gherkin
-Scenario: Shranjen profil
-  Given sem na zaslonu »Profil«
-  When vpišem ime in telefonsko številko ter tapnem »Shrani«
-  Then drugi prijavljeni uporabniki ob mojem orodju vidijo moje ime, telefonske številke pa ne
+Scenario: Nov račun
+  Given sem na zaslonu »Nov račun«
+  When vpišem e-naslov, geslo, prosto uporabniško ime in telefon ter tapnem »Ustvari račun«
+  Then se odpre zavihek »Raziskuj«, drugi pa ob mojem orodju vidijo moje uporabniško ime
 
-Scenario: Brez profila
-  Given sem nov uporabnik brez izpolnjenega profila
-  When poskusim dodati orodje ali poslati povpraševanje
-  Then se izpiše »Najprej izpolni profil« in odpre se zaslon »Profil«
+Scenario: Zasedeno uporabniško ime
+  Given uporabniško ime »ana_k« že obstaja
+  When v profilu vpišem »Ana_K« in tapnem »Shrani«
+  Then se izpiše »To uporabniško ime je zasedeno.« in ime se ne spremeni
+
+Scenario: Neveljavno uporabniško ime
+  Given sem na zaslonu »Nov račun«
+  When vpišem uporabniško ime »a b«
+  Then se ob tapu na »Ustvari račun« izpiše »Uporabniško ime ima od 3 do 20 znakov, brez presledkov.« in račun se ne ustvari
 ```
 
 ### US-03: Pregled orodja
@@ -240,14 +246,50 @@ Scenario: Potrjen najem
 Scenario: Najem še ni potrjen
   Given povpraševanje čaka na odgovor
   When lastnik ali izposojevalec odpre seznam
-  Then vidi ime druge strani, telefonske številke pa ne
+  Then vidi uporabniško ime druge strani, telefonske številke pa ne
+```
+
+### US-11: Zemljevid orodja
+
+**Kot** izposojevalec **želim** orodje videti na zemljevidu, **da** najdem tisto, ki je blizu.
+
+**Prioriteta:** Should
+
+```gherkin
+Scenario: Odpiranje orodja z zemljevida
+  Given ima orodje »Vrtalnik« vpisano lokacijo
+  When v zavihku »Zemljevid« tapnem njegovo oznako in nato oblaček
+  Then se odpre stran orodja »Vrtalnik«
+
+Scenario: Orodje brez lokacije
+  Given nobeno orodje nima vpisane lokacije
+  When odprem zavihek »Zemljevid«
+  Then se izpiše »Nobeno orodje še nima lokacije.«
+```
+
+### US-12: Lokacija prevzema
+
+**Kot** lastnik **želim** na zemljevidu označiti približen kraj prevzema, **da** orodje najdejo ljudje v bližini, natančnega naslova pa ne razkrijem.
+
+**Prioriteta:** Should
+
+```gherkin
+Scenario: Označena lokacija
+  Given sem na zaslonu »Novo orodje« in so obvezna polja izpolnjena
+  When tapnem na zemljevid in nato »Shrani«
+  Then se orodje pokaže na zemljevidu, lokacija pa je zaokrožena na tri decimalke (približno 100 m)
+
+Scenario: Brez lokacije
+  Given sem na zaslonu »Novo orodje« in so obvezna polja izpolnjena
+  When zemljevida ne tapnem in tapnem »Shrani«
+  Then se orodje shrani in je vidno na seznamu, na zemljevidu pa ne
 ```
 
 ### Won't (zavestno izpuščeno)
 
 - Plačevanje v aplikaciji: zahteva ponudnika plačil in preverjanje uporabnikov, uporabnika se plačilo dogovorita ob prevzemu.
 - Sporočila: po potrditvi se uporabnika pokličeta, zato za osnovni najem niso nujna.
-- Zemljevid: kraj je zapisan kot besedilo, zato aplikacija ne potrebuje lokacije uporabnika.
+- Lokacija telefona in razvrščanje po razdalji: uporabnik zemljevid premakne sam, zato aplikaciji ni treba zahtevati dovoljenja za lokacijo.
 - Ocene in prijava škode: smiselne so šele, ko ima aplikacija več uporabnikov in zaključene najeme.
 
 ---
@@ -260,24 +302,26 @@ Scenario: Najem še ni potrjen
 | NFR-02 | Varnost (MASVS-AUTH) | Uporabnik lahko spremeni ali izbriše samo svoje orodje, na povpraševanje pa odgovori samo lastnik orodja. To preverja baza, ne le aplikacija. | Neposredni klici API s tretjim računom |
 | NFR-03 | Varnost (MASVS-NETWORK) | Zunaj razvojnega okolja poteka vsa komunikacija s strežnikom prek HTTPS. Med razvojem strežnik teče v domačem omrežju prek HTTP. | Pregled naslova strežnika v nastavitvah |
 | NFR-04 | Varnost (MASVS-STORAGE) | V repozitoriju ni skrivnih ključev. Aplikacija vsebuje samo javni ključ, geslo pa se na napravi ne shrani. | Pregled repozitorija in kode |
-| NFR-05 | Zasebnost (MASVS-PRIVACY) | Telefonsko številko vidi samo druga stran potrjenega najema. | Neposredni klici API pred potrditvijo in po njej |
+| NFR-05 | Zasebnost (MASVS-PRIVACY) | Telefonsko številko vidi samo druga stran potrjenega najema. Lokacija prevzema je shranjena na največ tri decimalke. | Neposredni klici API pred potrditvijo in po njej, pregled vrednosti v bazi |
 | NFR-06 | Zanesljivost | Istega orodja ni mogoče potrditi dvema osebama za isti dan, tudi če odgovora prispeta hkrati. | Potrditev dveh prekrivajočih se povpraševanj |
 | NFR-07 | Zanesljivost | Brez povezave aplikacija v 15 s izpiše sporočilo in se ne zapre. Že naloženi seznam ostane viden. | Letalski način |
 | NFR-08 | Uporabnost | Na zaslonih z obrazcem so vnosna polja in gumbi v spodnji polovici zaslona, tipkovnica pa ne prekrije polja, v katero pišemo. | Ročni pregled na iPhonu |
 | NFR-09 | Dostopnost | Glavni gumbi so visoki vsaj 44 pt in imajo vlogo gumba za VoiceOver. | Pregled sloga gumba, VoiceOver |
 | NFR-10 | Združljivost | Najnižja podprta različica je iOS 16.4, kot jo zahteva Expo SDK 58. | Zagon na iPhonu |
+| NFR-11 | Berljivost | Vsako vnosno polje ima stalno vidno oznako. Aplikacija je vedno v svetlem videzu, tudi če je telefon v temnem. | Pregled obrazcev na telefonu v temnem načinu |
 
 ### 3.1 Osebni podatki in dovoljenja
 
 | Podatek ali dovoljenje | Zakaj ga potrebujemo | Kdaj ga zahtevamo | Kje je shranjen |
 |---|---|---|---|
 | E-naslov in geslo | Prijava | Ob registraciji | Na strežniku, geslo samo kot zgoščena vrednost |
-| Ime | Da druga stran ve, s kom se dogovarja | Pred prvim orodjem ali povpraševanjem | Na strežniku, vidno prijavljenim |
-| Telefonska številka | Dogovor o prevzemu | Skupaj z imenom | Na strežniku, vidna drugi strani potrjenega najema |
+| Uporabniško ime | Da druga stran ve, s kom se dogovarja | Ob registraciji | Na strežniku, vidno prijavljenim |
+| Telefonska številka | Dogovor o prevzemu | Ob registraciji | Na strežniku, vidna drugi strani potrjenega najema |
+| Lokacija prevzema | Prikaz orodja na zemljevidu | Ko lastnik tapne na zemljevid, ni obvezna | Na strežniku, zaokrožena na približno 100 m, vidna vsem |
 | Fotografija orodja | Prikaz orodja | Ko uporabnik tapne »Izberi fotografijo« | Na strežniku, dostopna vsakomur s povezavo |
 | Seja prijave | Da uporabnik ostane prijavljen | Ob prijavi | Na napravi, do odjave |
 
-Aplikacija ne zahteva dovoljenja za lokacijo, kamero ali obvestila. Fotografijo uporabnik izbere v sistemskem izbirniku iOS, ki aplikaciji preda samo izbrano sliko. Če izbirnik zapre, se orodje lahko shrani brez fotografije.
+Aplikacija ne zahteva dovoljenja za lokacijo, kamero ali obvestila. Lokacija prevzema je točka, ki jo lastnik sam izbere, in ne lokacija telefona. Fotografijo uporabnik izbere v sistemskem izbirniku iOS, ki aplikaciji preda samo izbrano sliko. Če izbirnik zapre, se orodje lahko shrani brez fotografije.
 
 ---
 
@@ -287,10 +331,14 @@ Aplikacija ne zahteva dovoljenja za lokacijo, kamero ali obvestila. Fotografijo 
 
 ```mermaid
 flowchart LR
-    P[Prijava] -->|prijava ali nov račun| R[Raziskuj]
-    R <-->|zavihki| N[Moji najemi]
+    P[Prijava] -->|prijava| R[Raziskuj]
+    P -->|Ustvari račun| A[Nov račun]
+    A -->|račun ustvarjen| R
+    R <-->|zavihki| Z[Zemljevid]
+    Z <-->|zavihki| N[Moji najemi]
     N <-->|zavihki| M[Moje orodje]
     R -->|tap na orodje| T[Stran orodja]
+    Z -->|tap na oblaček| T
     M -->|tap na orodje| T
     T -->|Rezerviraj| B[Rezervacija]
     B -->|poslano| T
@@ -303,19 +351,31 @@ flowchart LR
 
 ### 4.2 Zasloni
 
-Slike so narejene iz kode aplikacije v brskalniku s preizkusnimi podatki. Vrstica z zavihki, izbirnik datuma in fotografije so na njih narisani poenostavljeno, na iPhonu so sistemski.
+Slike so narejene iz kode aplikacije v brskalniku s preizkusnimi podatki. Vrstica z zavihki, izbirnik datuma, zemljevid in fotografije so na njih narisani poenostavljeno, na iPhonu so sistemski.
 
 #### Prijava
 
 <img src="img/prijava.png" alt="Prijava" width="260">
 
-Uporabnik se prijavi ali ustvari račun. **Pokriva:** US-01
+Uporabnik se prijavi ali odpre zaslon za nov račun. **Pokriva:** US-01
+
+#### Nov račun
+
+<img src="img/nov-racun.png" alt="Nov račun" width="260">
+
+Uporabnik ustvari račun in izbere uporabniško ime. **Pokriva:** US-01, US-02
 
 #### Raziskuj
 
 <img src="img/raziskuj.png" alt="Raziskuj" width="260">
 
 Uporabnik pregleda orodje in odpre tisto, ki ga zanima. **Pokriva:** US-03
+
+#### Zemljevid
+
+<img src="img/zemljevid.png" alt="Zemljevid" width="260">
+
+Uporabnik na zemljevidu Slovenije vidi orodje z vpisano lokacijo in ga odpre s tapom na oblaček. **Pokriva:** US-11
 
 #### Stran orodja
 
@@ -351,19 +411,19 @@ Lastnik povpraševanje potrdi ali zavrne, po potrditvi pa lahko pokliče izposoj
 
 <img src="img/novo-orodje.png" alt="Novo orodje" width="260">
 
-Lastnik vpiše podatke in po želji izbere fotografijo. **Pokriva:** US-04
+Lastnik vpiše podatke in po želji izbere fotografijo in lokacijo prevzema. **Pokriva:** US-04, US-12
 
 #### Uredi orodje
 
 <img src="img/uredi-orodje.png" alt="Uredi orodje" width="260">
 
-Isti obrazec kot pri novem orodju, le da je že izpolnjen. **Pokriva:** US-05
+Isti obrazec kot pri novem orodju, le da je že izpolnjen. **Pokriva:** US-05, US-12
 
 #### Profil
 
 <img src="img/profil.png" alt="Profil" width="260">
 
-Uporabnik vpiše ime in telefon ali se odjavi. **Pokriva:** US-01, US-02
+Uporabnik spremeni uporabniško ime in telefon ali se odjavi. **Pokriva:** US-01, US-02
 
 ---
 
@@ -377,6 +437,7 @@ flowchart TB
     I([Izposojevalec]) -->|išče orodje, pošilja povpraševanja| APP
     APP -->|HTTP ali HTTPS, JSON| S[Supabase<br/>prijava, baza, datoteke]
     APP -->|povezava tel:| T[Telefon<br/>klic druge strani]
+    APP -->|prikaz zemljevida| AM[Apple Maps]
 ```
 
 ### 5.2 Vsebniki (C4, raven 2)
@@ -391,6 +452,7 @@ flowchart LR
     AUTH --> DB[(PostgreSQL)]
     REST --> DB
     ST --> DB
+    APP -->|MapKit| AM[Apple Maps]
     APP --> LS[(SQLite na napravi<br/>seja prijave)]
 ```
 
@@ -420,7 +482,7 @@ erDiagram
     TOOLS ||--o{ BOOKINGS : "je rezervirano"
     PROFILES {
         uuid id PK
-        text name
+        text username UK
     }
     PHONES {
         uuid id PK
@@ -434,6 +496,8 @@ erDiagram
         text area
         integer price_per_day
         text photo
+        double latitude
+        double longitude
     }
     BOOKINGS {
         uuid id PK
@@ -453,11 +517,11 @@ Tabelo uporabnikov (`auth.users`) z e-naslovom in zgoščenim geslom upravlja Su
 | Atribut | Tip | Obvezen | Opis |
 |---|---|---|---|
 | id | uuid | da | Isti kot pri računu |
-| name | text | da | Ime, ki ga vidijo drugi prijavljeni |
+| username | text | da | Uporabniško ime, 3 do 20 znakov brez presledkov. Enako ime ni mogoče, tudi z drugačnimi velikimi in malimi črkami. |
 
 ### Telefon (`phones`)
 
-Ločena tabela, ker ima strožje pravilo branja kot ime.
+Ločena tabela, ker ima strožje pravilo branja kot uporabniško ime.
 
 | Atribut | Tip | Obvezen | Opis |
 |---|---|---|---|
@@ -475,6 +539,8 @@ Ločena tabela, ker ima strožje pravilo branja kot ime.
 | area | text | da | Kraj, zapisan kot besedilo |
 | price_per_day | integer | da | Cena na dan v celih evrih |
 | photo | text | ne | Ime datoteke v vedru `photos` |
+| latitude | double precision | ne | Zemljepisna širina prevzema, zaokrožena na tri decimalke |
+| longitude | double precision | ne | Zemljepisna dolžina prevzema, zaokrožena na tri decimalke |
 
 ### Rezervacija (`bookings`)
 
@@ -524,7 +590,7 @@ Content-Type: application/json
 GET /rest/v1/bookings?select=*,tools(title)&borrower_id=eq.<moj id>&order=start_date.desc
 ```
 
-**Odgovor** (samo polja, ki jih uporabljamo; prava zahteva vključi še ime in telefon lastnika):
+**Odgovor** (samo polja, ki jih uporabljamo; prava zahteva vključi še uporabniško ime in telefon lastnika):
 
 ```json
 [
@@ -546,14 +612,17 @@ GET /rest/v1/bookings?select=*,tools(title)&borrower_id=eq.<moj id>&order=start_
 | Ni povezave ali strežnik ne odgovori | Seznam izpiše »Ni povezave. Povleci navzdol za nov poskus.«, prijava »Ni povezave.«, drugi obrazci pa »Ni uspelo. Preveri povezavo.« Vneseni podatki ostanejo. |
 | 400 pri prijavi | »Ni uspelo. Preveri e-naslov in geslo.« |
 | 409, koda `23P01` | Najem se prekriva s potrjenim: »Orodje je za te dni že oddano.« |
+| 409, koda `23505` | »To uporabniško ime je zasedeno.« |
 | 409, koda `23503` | Uporabnik še nima profila: »Najprej izpolni profil«. |
 
 ### 7.2 API-ji naprave
 
 | API | Dovoljenje | Za kaj |
 |---|---|---|
-| Izbirnik fotografij (`expo-image-picker`) | ni potrebno | Fotografija orodja |
+| Izbirnik fotografij (`expo-image-picker`) | ni potrebno | Lokacija prevzema | Prikaz orodja na zemljevidu | Ko lastnik tapne na zemljevid, ni obvezna | Na strežniku, zaokrožena na približno 100 m, vidna vsem |
+| Fotografija orodja |
 | Izbirnik datuma (`@react-native-community/datetimepicker`) | ni potrebno | Dnevi najema |
+| Zemljevid Apple Maps (`react-native-maps`) | ni potrebno, ne uporabljamo lokacije telefona | Prikaz orodja in izbira kraja prevzema |
 | Klic (`tel:` prek `Linking`) | ni potrebno, klic potrdi uporabnik | Klic druge strani |
 
 ---
@@ -641,8 +710,8 @@ Koda vseh zgodb je napisana. Zgodba dobi stanje »narejeno«, ko so njeni scenar
 
 | Zgodba | Prioriteta | Zasloni | Preverjanje | Stanje |
 |---|---|---|---|---|
-| US-01 | Must | Prijava, Profil | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
-| US-02 | Must | Profil | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
+| US-01 | Must | Prijava, Nov račun, Profil | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
+| US-02 | Must | Nov račun, Profil | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
 | US-03 | Must | Raziskuj, Stran orodja | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
 | US-04 | Must | Novo orodje, Moje orodje | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
 | US-05 | Should | Uredi orodje | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
@@ -651,6 +720,8 @@ Koda vseh zgodb je napisana. Zgodba dobi stanje »narejeno«, ko so njeni scenar
 | US-08 | Must | Povpraševanja | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
 | US-09 | Must | Moji najemi | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
 | US-10 | Should | Moji najemi, Povpraševanja | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
+| US-11 | Should | Zemljevid, Stran orodja | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
+| US-12 | Should | Novo orodje, Uredi orodje | ročni test po scenarijih | v delu, čaka preizkus na iPhonu |
 
 ---
 
@@ -659,3 +730,4 @@ Koda vseh zgodb je napisana. Zgodba dobi stanje »narejeno«, ko so njeni scenar
 | Različica | Datum | Spremembe |
 |---|---|---|
 | 0.1 | 2. 1. 2027 | Prva različica |
+| 0.2 | 2. 1. 2027 | Uporabniška imena, zemljevid in lokacija prevzema, nove slike zaslonov |
