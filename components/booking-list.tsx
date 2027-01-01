@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Linking, StyleSheet, Text, View } from 'react-native';
 import Button from './button';
 import { Booking, answerRequest, cancelRequest } from '../data/bookings';
 import { useLoad } from '../lib/use-load';
@@ -18,6 +18,12 @@ const statusColor = {
 
 function showDay(day: string) {
     return new Date(day).toLocaleDateString('sl-SI');
+}
+
+function call(phone: string) {
+    Linking.openURL(`tel:${phone.replace(/\s/g, '')}`).catch(() =>
+        Alert.alert('Klic ni uspel', phone),
+    );
 }
 
 type Props = {
@@ -100,43 +106,59 @@ export default function BookingList({ title, getBookings, isOwner }: Props) {
                     {message ? <Text>{message}</Text> : null}
                 </View>
             }
-            renderItem={({ item }) => (
-                <View style={styles.card}>
-                    <Text style={styles.title}>{item.tools.title}</Text>
-                    <Text style={styles.days}>
-                        {showDay(item.start_date)} – {showDay(item.end_date)}
-                    </Text>
-                    <Text style={[styles.status, { color: statusColor[item.status] }]}>
-                        {statusText[item.status]}
-                    </Text>
-                    {item.pickup_note ? <Text>{item.pickup_note}</Text> : null}
-                    {isOwner && item.status === 'requested' ? (
-                        <View style={styles.buttons}>
-                            <Button
-                                title="Potrdi"
-                                style={styles.button}
-                                onPress={() => accept(item.id)}
-                            />
-                            <Button
-                                title="Zavrni"
-                                color="red"
-                                style={styles.button}
-                                onPress={() => answer(item.id, 'declined')}
-                            />
-                        </View>
-                    ) : null}
-                    {!isOwner && item.status === 'requested' ? (
-                        <View style={styles.buttons}>
-                            <Button
-                                title="Prekliči"
-                                color="red"
-                                style={styles.button}
-                                onPress={() => confirmCancel(item.id)}
-                            />
-                        </View>
-                    ) : null}
-                </View>
-            )}
+            renderItem={({ item }) => {
+                const person = isOwner ? item.profiles : item.tools.profiles;
+                const phone = person.phones?.phone;
+                return (
+                    <View style={styles.card}>
+                        <Text style={styles.title}>{item.tools.title}</Text>
+                        <Text style={styles.days}>
+                            {showDay(item.start_date)} – {showDay(item.end_date)}
+                        </Text>
+                        <Text style={[styles.status, { color: statusColor[item.status] }]}>
+                            {statusText[item.status]}
+                        </Text>
+                        <Text style={styles.days}>
+                            {isOwner ? 'Najemnik' : 'Lastnik'}: {person.name}
+                        </Text>
+                        {item.pickup_note ? <Text>{item.pickup_note}</Text> : null}
+                        {item.status === 'accepted' && phone ? (
+                            <View style={styles.buttons}>
+                                <Button
+                                    title={`Pokliči ${phone}`}
+                                    style={styles.button}
+                                    onPress={() => call(phone)}
+                                />
+                            </View>
+                        ) : null}
+                        {isOwner && item.status === 'requested' ? (
+                            <View style={styles.buttons}>
+                                <Button
+                                    title="Potrdi"
+                                    style={styles.button}
+                                    onPress={() => accept(item.id)}
+                                />
+                                <Button
+                                    title="Zavrni"
+                                    color="red"
+                                    style={styles.button}
+                                    onPress={() => answer(item.id, 'declined')}
+                                />
+                            </View>
+                        ) : null}
+                        {!isOwner && item.status === 'requested' ? (
+                            <View style={styles.buttons}>
+                                <Button
+                                    title="Prekliči"
+                                    color="red"
+                                    style={styles.button}
+                                    onPress={() => confirmCancel(item.id)}
+                                />
+                            </View>
+                        ) : null}
+                    </View>
+                );
+            }}
         />
     );
 }

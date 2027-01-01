@@ -1,5 +1,8 @@
 import { supabase } from '../lib/supabase';
 import { getMyId } from './auth';
+import { Profile } from './profile';
+
+const columns = '*, tools(title, profiles(name, phones(phone))), profiles(name, phones(phone))';
 
 export type Booking = {
     id: string;
@@ -7,7 +10,8 @@ export type Booking = {
     end_date: string;
     status: 'requested' | 'accepted' | 'declined';
     pickup_note: string | null;
-    tools: { title: string };
+    tools: { title: string; profiles: Profile };
+    profiles: Profile;
 };
 
 function toDay(date: Date) {
@@ -25,7 +29,7 @@ export async function getMyBookings(): Promise<Booking[]> {
     const myId = await getMyId();
     const { data, error } = await supabase
         .from('bookings')
-        .select('*, tools(title)')
+        .select(columns)
         .eq('borrower_id', myId!)
         .order('start_date', { ascending: false });
     if (error) throw error;
@@ -36,7 +40,7 @@ export async function getRequests(): Promise<Booking[]> {
     const myId = await getMyId();
     const { data, error } = await supabase
         .from('bookings')
-        .select('*, tools(title)')
+        .select(columns)
         .neq('borrower_id', myId!)
         .order('start_date', { ascending: false });
     if (error) throw error;

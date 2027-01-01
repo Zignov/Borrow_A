@@ -55,6 +55,9 @@ export default function ToolPage() {
                 ) : null}
                 <Text style={styles.area}>{tool.area}</Text>
                 <Text style={styles.price}>{tool.price_per_day} € na dan</Text>
+                {tool.profiles ? (
+                    <Text style={styles.area}>Lastnik: {tool.profiles.name}</Text>
+                ) : null}
                 <Text style={styles.description}>{tool.description}</Text>
             </ScrollView>
             {mine ? (

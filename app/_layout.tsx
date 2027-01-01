@@ -24,6 +24,10 @@ export default function RootLayout() {
                     options={{ title: 'Povpraševanja', headerBackButtonDisplayMode: 'minimal' }}
                 />
                 <Stack.Screen
+                    name="profile"
+                    options={{ title: 'Profil', headerBackButtonDisplayMode: 'minimal' }}
+                />
+                <Stack.Screen
                     name="add-tool"
                     options={{ title: 'Novo orodje', headerBackButtonDisplayMode: 'minimal' }}
                 />

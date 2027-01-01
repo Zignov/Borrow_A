@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, StyleSheet, Text, TextInput } from 'react-native';
+import { Alert, Image, StyleSheet, Text, TextInput } from 'react-native';
 import Button from '../components/button';
 import Form from '../components/form';
+import { isProfileMissing } from '../data/profile';
 import { addTool, uploadPhoto } from '../data/tools';
 import * as ImagePicker from 'expo-image-picker';
 
@@ -41,8 +42,13 @@ export default function AddTool() {
                 photo: photo ? await uploadPhoto(photo) : null,
             });
             router.back();
-        } catch {
-            setMessage('Ni uspelo. Preveri povezavo.');
+        } catch (error) {
+            if (isProfileMissing(error)) {
+                Alert.alert('Najprej izpolni profil');
+                router.push('/profile');
+            } else {
+                setMessage('Ni uspelo. Preveri povezavo.');
+            }
         }
         setSaving(false);
     }

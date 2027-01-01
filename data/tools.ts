@@ -9,6 +9,7 @@ export type Tool = {
     price_per_day: number;
     photo: string | null;
     owner_id: string | null;
+    profiles?: { name: string } | null;
 };
 
 export async function getTools(): Promise<Tool[]> {
@@ -18,12 +19,16 @@ export async function getTools(): Promise<Tool[]> {
 }
 
 export async function getTool(id: string): Promise<Tool> {
-    const { data, error } = await supabase.from('tools').select().eq('id', id).single();
+    const { data, error } = await supabase
+        .from('tools')
+        .select('*, profiles(name)')
+        .eq('id', id)
+        .single();
     if (error) throw error;
     return data;
 }
 
-export async function addTool(tool: Omit<Tool, 'id' | 'owner_id'>) {
+export async function addTool(tool: Omit<Tool, 'id' | 'owner_id' | 'profiles'>) {
     const { error } = await supabase.from('tools').insert(tool);
     if (error) throw error;
 }

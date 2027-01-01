@@ -5,6 +5,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import Button from '../../components/button';
 import Form from '../../components/form';
 import { addBooking } from '../../data/bookings';
+import { isProfileMissing } from '../../data/profile';
 import { getTool, Tool } from '../../data/tools';
 
 function countDays(start: Date, end: Date) {
@@ -39,8 +40,13 @@ export default function Book() {
             await addBooking(id, start, end);
             Alert.alert('Povpraševanje je poslano');
             router.back();
-        } catch {
-            Alert.alert('Ni uspelo', 'Preveri povezavo.');
+        } catch (error) {
+            if (isProfileMissing(error)) {
+                Alert.alert('Najprej izpolni profil');
+                router.push('/profile');
+            } else {
+                Alert.alert('Ni uspelo', 'Preveri povezavo.');
+            }
         }
         setSaving(false);
     }
