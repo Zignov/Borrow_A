@@ -1,10 +1,13 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import Button from '../../components/button';
 import Footer from '../../components/footer';
 import ToolList from '../../components/tool-list';
 import { signOut } from '../../data/auth';
+import { getRequests } from '../../data/bookings';
 import { getMyTools } from '../../data/tools';
+import { useLoad } from '../../lib/use-load';
 
 async function handleSignOut() {
     try {
@@ -15,6 +18,19 @@ async function handleSignOut() {
 }
 
 export default function MyTools() {
+    const [waiting, setWaiting] = useState(0);
+
+    async function countWaiting() {
+        try {
+            const requests = await getRequests();
+            setWaiting(requests.filter((request) => request.status === 'requested').length);
+        } catch {
+            setWaiting(0);
+        }
+    }
+
+    useLoad(countWaiting);
+
     return (
         <View style={styles.screen}>
             <ToolList
@@ -28,7 +44,7 @@ export default function MyTools() {
             />
             <Footer>
                 <Button
-                    title="Povpraševanja"
+                    title={waiting ? `Povpraševanja (${waiting})` : 'Povpraševanja'}
                     style={styles.button}
                     onPress={() => router.push('/requests')}
                 />

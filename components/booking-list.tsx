@@ -10,6 +10,12 @@ const statusText = {
     declined: 'Zavrnjeno',
 };
 
+const statusColor = {
+    requested: '#B25000',
+    accepted: '#1E7B34',
+    declined: '#6C6C70',
+};
+
 function showDay(day: string) {
     return new Date(day).toLocaleDateString('sl-SI');
 }
@@ -84,7 +90,9 @@ export default function BookingList({ title, getBookings, isOwner }: Props) {
                     <Text style={styles.days}>
                         {showDay(item.start_date)} – {showDay(item.end_date)}
                     </Text>
-                    <Text style={styles.status}>{statusText[item.status]}</Text>
+                    <Text style={[styles.status, { color: statusColor[item.status] }]}>
+                        {statusText[item.status]}
+                    </Text>
                     {item.pickup_note ? <Text>{item.pickup_note}</Text> : null}
                     {isOwner && item.status === 'requested' ? (
                         <View style={styles.buttons}>
@@ -115,7 +123,7 @@ const styles = StyleSheet.create({
     card: { backgroundColor: 'white', borderRadius: 16, padding: 16, gap: 4 },
     title: { fontSize: 20, fontWeight: '700' },
     days: { fontSize: 15, color: '#6C6C70' },
-    status: { fontSize: 17, fontWeight: '600', color: '#2F6BFF' },
+    status: { fontSize: 17, fontWeight: '600' },
     buttons: { flexDirection: 'row', gap: 12, marginTop: 8 },
     button: { flex: 1 },
 });
