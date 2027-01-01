@@ -8,6 +8,11 @@ export default function Layout() {
                 <NativeTabs.Trigger.Icon sf="magnifyingglass" />
             </NativeTabs.Trigger>
 
+            <NativeTabs.Trigger name="map">
+                <NativeTabs.Trigger.Label>Zemljevid</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Icon sf="map" />
+            </NativeTabs.Trigger>
+
             <NativeTabs.Trigger name="rentals">
                 <NativeTabs.Trigger.Label>Moji najemi</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon sf="calendar" />

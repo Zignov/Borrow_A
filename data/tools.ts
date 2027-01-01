@@ -8,6 +8,8 @@ export type Tool = {
     area: string;
     price_per_day: number;
     photo: string | null;
+    latitude: number | null;
+    longitude: number | null;
     owner_id: string | null;
     profiles?: { username: string } | null;
 };
@@ -57,7 +59,10 @@ async function removePhoto(path: string) {
     await supabase.storage.from('photos').remove([path]);
 }
 
-type Fields = Pick<Tool, 'title' | 'description' | 'area' | 'price_per_day'>;
+type Fields = Pick<
+    Tool,
+    'title' | 'description' | 'area' | 'price_per_day' | 'latitude' | 'longitude'
+>;
 
 // adds a new tool, or changes the old one when it is given
 export async function saveTool(fields: Fields, newPhoto?: string, old?: Tool) {

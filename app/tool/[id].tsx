@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
 import Button from '../../components/button';
 import Footer from '../../components/footer';
 import { getMyId } from '../../data/auth';
 import { deleteTool, getTool, photoUrl, Tool } from '../../data/tools';
+import { around, placeOf } from '../../lib/region';
 import { useLoad } from '../../lib/use-load';
 
 export default function ToolPage() {
@@ -12,6 +14,7 @@ export default function ToolPage() {
     const [tool, setTool] = useState<Tool>();
     const [mine, setMine] = useState(false);
     const [message, setMessage] = useState('Nalagam...');
+    const place = placeOf(tool);
 
     async function load() {
         try {
@@ -60,6 +63,14 @@ export default function ToolPage() {
                     ) : null}
                     <Text style={styles.description}>{tool.description}</Text>
                 </View>
+                {place ? (
+                    // no touches, so the page still scrolls over the map
+                    <View pointerEvents="none">
+                        <MapView style={styles.map} region={around(place)}>
+                            <Marker coordinate={place} />
+                        </MapView>
+                    </View>
+                ) : null}
             </ScrollView>
             {mine ? (
                 <Footer>
@@ -100,4 +111,5 @@ const styles = StyleSheet.create({
     small: { fontSize: 17, color: '#6C6C70' },
     description: { fontSize: 17 },
     photo: { height: 240, borderRadius: 16 },
+    map: { height: 200, borderRadius: 16 },
 });
