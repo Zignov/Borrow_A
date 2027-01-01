@@ -88,10 +88,15 @@ export default function BookingList({ title, getBookings, isOwner }: Props) {
                     {item.pickup_note ? <Text>{item.pickup_note}</Text> : null}
                     {isOwner && item.status === 'requested' ? (
                         <View style={styles.buttons}>
-                            <Button title="Potrdi" onPress={() => accept(item.id)} />
+                            <Button
+                                title="Potrdi"
+                                style={styles.button}
+                                onPress={() => accept(item.id)}
+                            />
                             <Button
                                 title="Zavrni"
                                 color="red"
+                                style={styles.button}
                                 onPress={() => answer(item.id, 'declined')}
                             />
                         </View>
@@ -111,5 +116,6 @@ const styles = StyleSheet.create({
     title: { fontSize: 20, fontWeight: '700' },
     days: { fontSize: 15, color: '#6C6C70' },
     status: { fontSize: 17, fontWeight: '600', color: '#2F6BFF' },
-    buttons: { flexDirection: 'row', justifyContent: 'space-around' },
+    buttons: { flexDirection: 'row', gap: 12, marginTop: 8 },
+    button: { flex: 1 },
 });

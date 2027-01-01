@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Alert, Image, ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Button from '../../components/button';
+import Footer from '../../components/footer';
 import { getMyId } from '../../data/auth';
 import { deleteTool, getTool, photoUrl, Tool } from '../../data/tools';
 
@@ -46,24 +47,42 @@ export default function ToolPage() {
     }
 
     return (
-        <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+        <View style={styles.screen}>
             <Stack.Screen options={{ title: tool.title, headerBackButtonDisplayMode: 'minimal' }} />
-            {tool.photo ? (
-                <Image source={{ uri: photoUrl(tool.photo) }} style={styles.photo} />
+            <ScrollView contentContainerStyle={styles.content}>
+                {tool.photo ? (
+                    <Image source={{ uri: photoUrl(tool.photo) }} style={styles.photo} />
+                ) : null}
+                <Text style={styles.area}>{tool.area}</Text>
+                <Text style={styles.price}>{tool.price_per_day}€ na dan</Text>
+                <Text style={styles.description}>{tool.description}</Text>
+            </ScrollView>
+            {mine ? (
+                <Footer>
+                    <Button
+                        title="Izbriši orodje"
+                        color="red"
+                        style={styles.button}
+                        onPress={confirmRemove}
+                    />
+                </Footer>
             ) : null}
-            <Text style={styles.area}>{tool.area}</Text>
-            <Text style={styles.price}>{tool.price_per_day}€ na dan</Text>
-            <Text style={styles.description}>{tool.description}</Text>
-            {mine ? <Button title="Izbriši orodje" color="red" onPress={confirmRemove} /> : null}
             {!mine && tool.owner_id ? (
-                <Button title="Rezerviraj" onPress={() => router.push(`/book/${id}`)} />
+                <Footer>
+                    <Button
+                        title="Rezerviraj"
+                        style={styles.button}
+                        onPress={() => router.push(`/book/${id}`)}
+                    />
+                </Footer>
             ) : null}
-        </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    screen: { backgroundColor: '#F2F2F7' },
+    screen: { flex: 1, backgroundColor: '#F2F2F7' },
+    button: { flex: 1 },
     content: { padding: 16, gap: 8 },
     area: { fontSize: 17, color: '#6C6C70' },
     price: { fontSize: 20, fontWeight: '600', color: '#2F6BFF' },

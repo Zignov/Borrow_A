@@ -7,10 +7,10 @@ import { useLoad } from '../lib/use-load';
 type Props = {
     title: string;
     getTools: () => Promise<Tool[]>;
-    header?: ReactElement;
+    action?: ReactElement;
 };
 
-export default function ToolList({ title, getTools, header }: Props) {
+export default function ToolList({ title, getTools, action }: Props) {
     const [tools, setTools] = useState<Tool[]>([]);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('Nalagam...');
@@ -44,8 +44,10 @@ export default function ToolList({ title, getTools, header }: Props) {
             onRefresh={refresh}
             ListHeaderComponent={
                 <View style={styles.header}>
-                    <Text style={styles.heading}>{title}</Text>
-                    {header}
+                    <View style={styles.titleRow}>
+                        <Text style={styles.heading}>{title}</Text>
+                        {action}
+                    </View>
                     {message ? <Text>{message}</Text> : null}
                 </View>
             }
@@ -67,6 +69,7 @@ const styles = StyleSheet.create({
     screen: { backgroundColor: '#F2F2F7' },
     list: { padding: 16, gap: 12 },
     header: { gap: 12 },
+    titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     heading: { fontSize: 34, fontWeight: '700' },
     card: { backgroundColor: 'white', borderRadius: 16, padding: 16, gap: 4 },
     title: { fontSize: 20, fontWeight: '700' },
