@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import Button from './button';
-import { Booking, answerRequest } from '../data/bookings';
+import { Booking, answerRequest, cancelRequest } from '../data/bookings';
 import { useLoad } from '../lib/use-load';
 
 const statusText = {
@@ -67,6 +67,22 @@ export default function BookingList({ title, getBookings, isOwner }: Props) {
         ]);
     }
 
+    async function cancel(id: string) {
+        try {
+            await cancelRequest(id);
+            load();
+        } catch {
+            Alert.alert('Ni uspelo', 'Preveri povezavo.');
+        }
+    }
+
+    function confirmCancel(id: string) {
+        Alert.alert('Prekličem povpraševanje?', undefined, [
+            { text: 'Ne', style: 'cancel' },
+            { text: 'Prekliči', style: 'destructive', onPress: () => cancel(id) },
+        ]);
+    }
+
     useLoad(load);
 
     return (
@@ -106,6 +122,16 @@ export default function BookingList({ title, getBookings, isOwner }: Props) {
                                 color="red"
                                 style={styles.button}
                                 onPress={() => answer(item.id, 'declined')}
+                            />
+                        </View>
+                    ) : null}
+                    {!isOwner && item.status === 'requested' ? (
+                        <View style={styles.buttons}>
+                            <Button
+                                title="Prekliči"
+                                color="red"
+                                style={styles.button}
+                                onPress={() => confirmCancel(item.id)}
                             />
                         </View>
                     ) : null}
